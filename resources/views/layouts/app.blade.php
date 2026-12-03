@@ -99,7 +99,7 @@
 <footer class="app-footer mt-auto">
     <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
         <span>© {{ date('Y') }} Супермаркет · Система продажу товарів</span>
-        <span class="small">Лабораторна робота №7 · Laravel {{ app()->version() }}</span>
+        <span class="small">Лабораторна робота №9 · Laravel {{ app()->version() }}</span>
     </div>
 </footer>
 

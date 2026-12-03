@@ -1,0 +1,47 @@
+$ php artisan test
+
+   PASS  Tests\Unit\CalculatorTest
+
+   PASS  Tests\Unit\ExampleTest
+
+   PASS  Tests\Unit\ProductServiceTest
+  ✓ calculates discounted price correctly
+  ✓ zero and full discount boundaries
+  ✓ throws exception for invalid discount percentage
+  ✓ throws exception for negative discount percentage
+
+   PASS  Tests\Feature\CatalogViewTest
+
+   PASS  Tests\Feature\ExampleTest
+
+   PASS  Tests\Feature\ManageAreaSecurityTest
+
+   PASS  Tests\Feature\OrderAccountingTest
+
+   PASS  Tests\Feature\ProductAccessTest
+
+   PASS  Tests\Feature\ProductApiSecurityTest
+
+   PASS  Tests\Feature\ProductCrudRefactoringTest
+  ✓ authenticated user can create product via api and dispatch job                                               0.04s  
+  ✓ invalid payload neither creates product nor dispatches job                                                   0.03s  
+  ✓ web and api controllers produce identical database state                                                     0.03s  
+  ✓ only owner can update product through web                                                                    0.03s  
+
+   PASS  Tests\Feature\ProductDatabaseTest
+
+   PASS  Tests\Feature\ReviewModerationTest
+  ✓ new review is created as pending for moderation                                                              0.03s  
+  ✓ duplicate review for same product and customer is validation error                                           0.03s  
+  ✓ moderator can approve review                                                                                 0.03s  
+  ✓ non moderator cannot approve review                                                                          0.03s  
+
+   PASS  Tests\Feature\ServiceLayerRefactoringTest
+  ✓ api review cannot be approved by client                                                                      0.03s  
+  ✓ web and api order totals are identical with discount                                                         0.05s  
+  ✓ category with products cannot be deleted via web                                                             0.03s  
+
+  Tests:    48 passed (146 assertions)
+
+  Duration: 2.17s
+

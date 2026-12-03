@@ -1,0 +1,78 @@
+
+   PASS  Tests\Unit\CalculatorTest
+  ✓ add returns sum                                                                                              0.01s  
+  ✓ subtract returns difference
+  ✓ multiply returns product
+  ✓ divide returns quotient
+  ✓ divide by zero throws exception
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true                                                                                            0.01s  
+
+   PASS  Tests\Unit\ProductServiceTest
+  ✓ calculates discounted price correctly
+  ✓ zero and full discount boundaries
+  ✓ throws exception for invalid discount percentage
+  ✓ throws exception for negative discount percentage
+
+   PASS  Tests\Feature\CatalogViewTest
+  ✓ index page displays entities                                                                                 0.58s  
+  ✓ create form validates input                                                                                  0.05s  
+  ✓ order edit form renders customer select and discount checkboxes                                              0.05s  
+  ✓ store creates product through html form                                                                      0.06s  
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ the application returns a successful response                                                                0.03s  
+
+   PASS  Tests\Feature\ManageAreaSecurityTest
+  ✓ guest is redirected to login for manage area                                                                 0.03s  
+  ✓ authenticated user can open manage area                                                                      0.03s  
+
+   PASS  Tests\Feature\OrderAccountingTest
+  ✓ order total respects item level discount                                                                     0.04s  
+
+   PASS  Tests\Feature\ProductAccessTest
+  ✓ request without client header is blocked by middleware                                                       0.03s  
+  ✓ request with valid header passes middleware                                                                  0.04s  
+  ✓ index returns product list                                                                                   0.04s  
+  ✓ show returns 404 for unknown product                                                                         0.03s  
+  ✓ store validates required fields                                                                              0.03s  
+
+   PASS  Tests\Feature\ProductApiSecurityTest
+  ✓ unauthenticated user cannot create product                                                                   0.03s  
+  ✓ user cannot delete another users product                                                                     0.03s  
+  ✓ owner can update own product via api                                                                         0.04s  
+  ✓ store binds product to token owner and returns 201                                                           0.03s  
+  ✓ login endpoint returns bearer token                                                                          0.04s  
+  ✓ guest is redirected to login when accessing create page                                                      0.03s  
+  ✓ authenticated user cannot edit another users product via web                                                 0.03s  
+  ✓ register returns user and bearer token                                                                       0.03s  
+  ✓ register with duplicate email returns validation error                                                       0.03s  
+  ✓ logout revokes current token                                                                                 0.03s  
+
+   PASS  Tests\Feature\ProductCrudRefactoringTest
+  ✓ authenticated user can create product via api and dispatch job                                               0.04s  
+  ✓ invalid payload neither creates product nor dispatches job                                                   0.03s  
+  ✓ web and api controllers produce identical database state                                                     0.03s  
+  ✓ only owner can update product through web                                                                    0.03s  
+
+   PASS  Tests\Feature\ProductDatabaseTest
+  ✓ can fetch products with relations                                                                            0.04s  
+  ✓ can create product with category in database                                                                 0.03s  
+  ✓ can sync discounts to order in pivot table                                                                   0.04s  
+  ✓ cart item is stored through one to many relation                                                             0.04s  
+
+   PASS  Tests\Feature\ReviewModerationTest
+  ✓ new review is created as pending for moderation                                                              0.03s  
+  ✓ duplicate review for same product and customer is validation error                                           0.03s  
+  ✓ moderator can approve review                                                                                 0.03s  
+  ✓ non moderator cannot approve review                                                                          0.03s  
+
+   PASS  Tests\Feature\ServiceLayerRefactoringTest
+  ✓ api review cannot be approved by client                                                                      0.03s  
+  ✓ web and api order totals are identical with discount                                                         0.05s  
+  ✓ category with products cannot be deleted via web                                                             0.03s  
+
+  Tests:    48 passed (146 assertions)
+  Duration: 2.17s
+

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Звіт до лабораторної роботи №9</title>
+<style>
+:root {
+  --ink: #1c2330;
+  --muted: #5b6474;
+  --line: #d8dde6;
+  --accent: #2a4f8f;
+  --soft: #f4f6fa;
+  --code: #f7f4ec;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #e9edf3;
+  font: 15px/1.62 "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+.hero {
+  background: linear-gradient(135deg, #223a66, #2a4f8f 55%, #3a6bb5);
+  color: #fff;
+  padding: 38px 24px 30px;
+}
+.hero-in { max-width: 980px; margin: 0 auto; }
+.eyebrow { margin: 0 0 8px; opacity: .8; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; }
+.hero h1 { margin: 0 0 14px; font-size: 30px; line-height: 1.25; }
+.hero table { border-collapse: collapse; font-size: 14px; }
+.hero th { text-align: left; color: #cfe0ff; font-weight: 600; padding: 4px 18px 4px 0; white-space: nowrap; vertical-align: top; }
+.hero td { padding: 4px 0; color: #fff; }
+.hero a { color: #fff; text-decoration-color: rgba(255,255,255,.45); }
+.wrap { max-width: 1040px; margin: 26px auto 60px; padding: 0 18px; display: grid; grid-template-columns: 250px 1fr; gap: 26px; align-items: start; }
+.toc {
+  position: sticky; top: 18px; background: #fff; border: 1px solid var(--line);
+  border-radius: 12px; padding: 18px 18px 14px; max-height: calc(100vh - 36px); overflow: auto;
+}
+.toc h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
+.toc ol { margin: 0; padding-left: 18px; font-size: 13.5px; }
+.toc li { margin: 5px 0; }
+.toc a { color: var(--ink); text-decoration: none; }
+.toc a:hover { color: var(--accent); text-decoration: underline; }
+main { min-width: 0; }
+.chapter {
+  background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  padding: 26px 30px 22px; margin-bottom: 20px; box-shadow: 0 1px 2px rgba(28,35,48,.04);
+}
+.chapter h2 { margin: 0 0 16px; font-size: 22px; line-height: 1.3; color: #17305c; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.chapter h3 { margin: 26px 0 10px; font-size: 17px; color: #1e3d72; }
+.chapter h4 { margin: 20px 0 8px; font-size: 15px; color: #1e3d72; }
+p { margin: 10px 0; }
+a { color: var(--accent); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+blockquote {
+  margin: 14px 0; padding: 10px 16px; background: #fff8e6;
+  border-left: 4px solid #d9a520; border-radius: 0 8px 8px 0;
+}
+blockquote p { margin: 0; }
+code { background: var(--code); border: 1px solid #e7e0cf; border-radius: 4px; padding: 1px 5px; font: 13px/1.5 Consolas, "Cascadia Mono", monospace; }
+pre { background: #1f2530; color: #e8edf5; border-radius: 10px; padding: 14px 16px; overflow: auto; }
+pre code { background: none; border: 0; padding: 0; color: inherit; font-size: 12.5px; line-height: 1.55; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; }
+th, td { border: 1px solid var(--line); padding: 7px 9px; vertical-align: top; text-align: left; }
+th { background: var(--soft); color: #26344b; }
+tbody tr:nth-child(even) td { background: #fbfcfe; }
+ul, ol { margin: 10px 0; padding-left: 24px; }
+li { margin: 4px 0; }
+figure { margin: 18px 0 22px; text-align: center; page-break-inside: avoid; }
+figure img {
+  max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(24,34,54,.10); background: #fff;
+}
+figcaption { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+.foot { max-width: 1040px; margin: 0 auto 40px; padding: 0 18px; color: var(--muted); font-size: 12px; text-align: center; }
+
+@page { size: A4; margin: 14mm 12mm; }
+@media print {
+  body { background: #fff; font-size: 11pt; }
+  .hero { padding: 0 0 14px; background: none; color: var(--ink); border-bottom: 2px solid var(--accent); }
+  .hero h1 { font-size: 20pt; }
+  .hero table, .hero th, .hero td, .hero a { color: var(--ink); }
+  .hero th { color: var(--muted); }
+  .wrap { display: block; max-width: none; margin: 0; padding: 0; }
+  .toc { position: static; max-height: none; border: 0; padding: 0 0 10px; page-break-after: always; }
+  .toc h2 { font-size: 12pt; }
+  .toc ol { font-size: 11pt; }
+  .chapter { border: 0; box-shadow: none; border-radius: 0; padding: 0; margin: 0 0 14mm; page-break-before: always; }
+  .chapter.intro { page-break-before: auto; }
+  .chapter h2 { font-size: 15pt; }
+  .chapter h3 { font-size: 12.5pt; }
+  pre { white-space: pre-wrap; word-break: break-word; }
+  table { font-size: 9.5pt; }
+  figure img { max-height: 235mm; }
+  a { color: inherit; text-decoration: none; }
+  .foot { display: none; }
+}
+@media (max-width: 900px) {
+  .wrap { display: block; }
+  .toc { position: static; max-height: none; margin-bottom: 18px; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <p class="eyebrow">Лабораторна робота №9 · Звіт</p>
+    <h1>Звіт до лабораторної роботи №9</h1>
+    <table>
+<tr><th>Тема</th><td>архітектурний рефакторинг і чистий код: Service Layer, FormRequest, DTO, тонкі контролери, Unit/Feature-тести та моніторинг помилок Sentry</td></tr>
+<tr><th>Виконавець</th><td>Гавриленко Олексій (Al-Hav-ic)</td></tr>
+<tr><th>Репозиторій</th><td>https://github.com/Al-Hav-ic/ci-cd-lab</td></tr>
+<tr><th>Гілка</th><td><code>feature/clean-architecture-sentry</code> → <strong>PR:</strong> <a href="https://github.com/Al-Hav-ic/ci-cd-lab/pull/27">#27</a> (злито в <code>main</code>)</td></tr>
+<tr><th>Узгодження з методичкою</th><td>тема індивідуального варіанту — супермаркет (UML лаб. 2)</td></tr>
+<tr><th>Теорія</th><td><a href="theory-lab9.html">HTML-версія</a>, у репозиторії: <a href="https://github.com/Al-Hav-ic/ci-cd-lab/blob/main/docs/theory/theory-lab9.html"><code>docs/theory/theory-lab9.html</code></a></td></tr>
+<tr><th>HTML-версія звіту</th><td><a href="report-lab9.html">HTML</a></td></tr>
+    </table>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside class="toc">
+    <h2>Зміст</h2>
+    <ol>
+<li><a href="#1-мета-роботи">1. Мета роботи</a></li>
+<li><a href="#2-відповідність-до-методички">2. Відповідність до методички</a></li>
+<li><a href="#3-архітектурне-рішення-до-і-після">3. Архітектурне рішення: до і після</a></li>
+<li><a href="#4-хід-виконання-роботи">4. Хід виконання роботи</a></li>
+<li><a href="#5-скріншоти">5. Скріншоти</a></li>
+<li><a href="#6-висновки">6. Висновки</a></li>
+    </ol>
+  </aside>
+  <main>
+<section class="chapter" id="1-мета-роботи">
+<h2>1. Мета роботи</h2>
+<p>Виконати архітектурний рефакторинг навчального Laravel-проєкту «Система продажу товарів у супермаркеті»: винести бізнес-логіку з контролерів у сервісний шар (Service Layer), прибрати дублювання між веб- і API-контролерами, ввести єдині FormRequest-правила та типізовані DTO, зробити контролери тонкими; перевести CRUD-маршрути на контролери без closures, щоб працював <code>route:cache</code>; покрити ключову логіку Unit- і Feature-тестами; підключити моніторинг помилок Sentry та перевірити повний CI/CD-цикл через Pull Request і GitHub Actions.</p>
+</section>
+<section class="chapter" id="2-відповідність-до-методички">
+<h2>2. Відповідність до методички</h2>
+<table><thead><tr><th>№</th><th>Вимога методички</th><th>Реалізація</th><th>Статус</th></tr></thead><tbody>
+<tr><td>1</td><td>Виділити бізнес-логіку в сервісний шар</td><td><code>app/Services/</code>: <code>ProductService</code>, <code>CategoryService</code>, <code>DiscountService</code>, <code>ReviewService</code>, <code>OrderService</code></td><td>✅</td></tr>
+<tr><td>2</td><td>Тонкі контролери Web і API</td><td>контролер лише приймає запит, викликає <code>authorize()</code>, делегує сервісу й формує відповідь</td><td>✅</td></tr>
+<tr><td>3</td><td>Єдині правила валідації для Web і API</td><td><code>app/Http/Requests/Product/StoreProductRequest.php</code>, <code>UpdateProductRequest.php</code> та аналогічні для інших сутностей</td><td>✅</td></tr>
+<tr><td>4</td><td>Типізовані дані між шарами</td><td><code>final readonly class ProductDTO</code> з <code>fromArray()</code> / <code>toArray()</code></td><td>✅</td></tr>
+<tr><td>5</td><td>Усунути дублювання (DRY)</td><td>один <code>ProductService</code> для Web та <code>/api/v1</code>; один <code>OrderService::recalculateTotals()</code> для двох каналів</td><td>✅</td></tr>
+<tr><td>6</td><td>CRUD-маршрути без closures, <code>route:cache</code></td><td><code>Route::apiResource(...)</code>, контролери-класи, <code>php artisan route:cache</code></td><td>✅</td></tr>
+<tr><td>7</td><td>Unit-тести</td><td><code>tests/Unit/ProductServiceTest.php</code> — 4 тести чистої логіки без БД</td><td>✅</td></tr>
+<tr><td>8</td><td>Feature-тести наскрізного конвеєра</td><td><code>ProductCrudRefactoringTest</code>, <code>ServiceLayerRefactoringTest</code>, <code>ReviewModerationTest</code></td><td>✅</td></tr>
+<tr><td>9</td><td>Моніторинг помилок Sentry</td><td><code>sentry/sentry-laravel</code> ^4.31, <code>Integration::handles($exceptions)</code>, локальний діагностичний маршрут</td><td>✅ (інтеграція; DSN у середовищі порожній)</td></tr>
+<tr><td>10</td><td>Issue / PR / CI</td><td>PR #27 (9 комітів, 53 файли), зелений GitHub Actions</td><td>✅</td></tr>
+<tr><td>11</td><td>UI/UX після рефакторингу</td><td>адаптивний navbar, hero, активний пункт меню, footer ЛР 9, таблиця каталогу</td><td>✅</td></tr>
+</tbody></table>
+<blockquote><p><strong>Вихід за межі мінімуму.</strong> Рефакторинг виконано не лише для головної сутності <code>Product</code>, а й для <code>Category</code>, <code>Discount</code>, <code>Review</code> і <code>Order</code>: у кожної з&#039;явилися сервіс, FormRequest і тонкий контролер. Додатково зроблено UI-полірування (мобільна навігація, активний стан меню, адаптивна таблиця) та повний гайд захисту <code>DEFENSE.md</code>.</p></blockquote>
+</section>
+<section class="chapter" id="3-архітектурне-рішення-до-і-після">
+<h2>3. Архітектурне рішення: до і після</h2>
+<h3>3.1. Проблема початкової архітектури</h3>
+<p>До лабораторної №9 створення, оновлення й видалення товару були продубльовані у веб-контролері (Blade) та API-контролері (JSON): валідація — у двох місцях, збереження — у двох місцях, транзакції — у двох місцях. Будь-яка зміна правила вимагала синхронної правки обох контролерів, а розбіжність була непомітною до моменту помилки в продакшні. Аналогічно <code>OrderService</code>-логіка підсумків існувала у двох копіях із різними правилами знижок.</p>
+<h3>3.2. Цільова схема шарів</h3>
+<pre><code>                       ┌──────────────────────────────────────────┐
+HTTP-запит ───────────▶│ routes/web.php       routes/api.php      │
+                       └───────────────┬──────────────┬───────────┘
+                                       │              │
+                     Web\ProductController   Api\V1\ProductApiController
+                                       │              │
+                              StoreProductRequest / UpdateProductRequest
+                                       │              │
+                                       ▼              ▼
+                              ┌─────────────────────────────┐
+                              │  ProductDTO (readonly)      │
+                              └──────────────┬──────────────┘
+                                             ▼
+                              ┌─────────────────────────────┐
+                              │  ProductService             │
+                              │  DB::transaction()          │
+                              │  Job::dispatch() після коміту│
+                              └──────────────┬──────────────┘
+                                             ▼
+                              ┌─────────────────────────────┐
+                              │ Eloquent: Product / Category │
+                              └─────────────────────────────┘
+
+Policy (ProductPolicy) перевіряється в обох контролерах через $this-&gt;authorize()</code></pre>
+<p>Ключова ідея: <strong>HTTP-шар знає про HTTP, сервіс — лише про бізнес-правила</strong>. Сервіс не приймає <code>Illuminate\Http\Request</code>, тому його можна викликати з контролера, консольної команди, черги або Unit-тесту без підняття ядра Laravel.</p>
+<h3>3.3. Метрики рефакторингу</h3>
+<table><thead><tr><th>Компонент</th><th>До (ЛР 8)</th><th>Після (ЛР 9)</th></tr></thead><tbody>
+<tr><td><code>Web\ProductController</code> (непорожні рядки)</td><td>89</td><td>77</td></tr>
+<tr><td><code>Api\ProductApiController</code> → <code>Api\V1\ProductApiController</code></td><td>180</td><td>156</td></tr>
+<tr><td><code>ProductService</code> (новий)</td><td>—</td><td>61</td></tr>
+<tr><td>Дублювання створення/оновлення Web ↔ API</td><td>так (2 копії)</td><td>ні (1 сервіс)</td></tr>
+<tr><td>Closures у <code>routes/*.php</code></td><td>3</td><td>0</td></tr>
+<tr><td>Тести <code>php artisan test</code></td><td>37</td><td>48</td></tr>
+</tbody></table>
+<table><thead><tr><th>Контролер (Web + legacy API)</th><th>До</th><th>Після</th></tr></thead><tbody>
+<tr><td><code>Web\CategoryController</code> / <code>Web\DiscountController</code></td><td>73 / 72</td><td>71 / 62</td></tr>
+<tr><td><code>Web\ReviewController</code> / <code>Web\OrderController</code></td><td>109 / 145</td><td>66 / 74</td></tr>
+<tr><td>API <code>Category</code> / <code>Discount</code> / <code>Review</code> / <code>Order</code></td><td>49 / 36 / 47 / 127</td><td>46 / 33 / 49 / 76</td></tr>
+<tr><td><strong>Разом</strong></td><td><strong>658</strong></td><td><strong>477 (−27 %)</strong></td></tr>
+</tbody></table>
+<p>Сумарний обсяг коду трохи зріс, бо з&#039;явилися сервіси, DTO та FormRequest. Цінність не в меншій кількості рядків, а в тому, що кожне правило тепер має <strong>одне місце</strong> і покрите тестами.</p>
+</section>
+<section class="chapter" id="4-хід-виконання-роботи">
+<h2>4. Хід виконання роботи</h2>
+<h3>4.1. Гілка, обсяг змін і Pull Request</h3>
+<p>Робота велася в гілці <code>feature/clean-architecture-sentry</code> від актуального <code>main</code> після лабораторної №8. PR #27 «Лабораторна №9: архітектурний рефакторинг, тести, Sentry, UI» містить 9 комітів і 53 змінені файли (+3105 / −602). Основні коміти:</p>
+<ul>
+<li><code>feat: lab 9 - Sentry error monitoring, clean architecture service layer, notification job</code>;</li>
+<li><code>feat: lab 9 - spec namespaces (Api/V1, Requests/Product, DTO), service methods, closures removed, unit+feature tests</code>;</li>
+<li><code>refactor: lab 9 service layer for Category, Discount, Review, Order</code>;</li>
+<li><code>feat: UI polish - mobile navbar toggler, active nav state, footer, home hero, responsive catalog table</code>;</li>
+<li><code>docs: defense guide rewritten as copy-paste runbook</code>.</li>
+</ul>
+<h3>4.2. Сервісний шар <code>ProductService</code> і DTO</h3>
+<p><code>ProductService</code> став єдиною точкою бізнес-логіки товару:</p>
+<ul>
+<li><code>getPaginatedList()</code> — пагінація по 10 записів із Eager Loading <code>category</code> та лише схвалених відгуків;</li>
+<li><code>createProduct(ProductDTO $dto, ?int $userId)</code> — формує масив, виконує <code>DB::transaction()</code>, а Job ставить у чергу <strong>після</strong> успішного коміту;</li>
+<li><code>updateProduct()</code> / <code>deleteProduct()</code> — атомарні операції в транзакції;</li>
+<li><code>calculateDiscountedPrice()</code> — чистий метод без БД, спеціально придатний для Unit-тестів.</li>
+</ul>
+<p>DTO <code>ProductDTO</code> — <code>final readonly class</code> із типізованими властивостями. Він відв&#039;язує сервіс від <code>Request</code> і від масиву <code>validated()</code>: контролер перетворює дані один раз через <code>ProductDTO::fromArray()</code>, а сервіс отримує вже перевірений типізований об&#039;єкт.</p>
+<figure><img src="screenshots/09-code-dto-product.png" alt="Лістинг ProductDTO.php — типізований об&#039;єкт передачі даних"><figcaption>Лістинг ProductDTO.php — типізований об&#039;єкт передачі даних</figcaption></figure>
+<figure><img src="screenshots/09-code-service-product-create.png" alt="Лістинг ProductService.php — створення товару, транзакція і Job після коміту"><figcaption>Лістинг ProductService.php — створення товару, транзакція і Job після коміту</figcaption></figure>
+<figure><img src="screenshots/09-code-service-product-update.png" alt="Лістинг ProductService.php — оновлення, видалення та чистий метод розрахунку знижки"><figcaption>Лістинг ProductService.php — оновлення, видалення та чистий метод розрахунку знижки</figcaption></figure>
+<h3>4.3. Тонкі контролери Web і API</h3>
+<p>Веб-контролер <code>Web\ProductController</code> після рефакторингу не містить правил валідації та SQL-логіки. Метод <code>store()</code> складається з трьох змістовних кроків: <code>authorize(&#039;create&#039;)</code> → <code>ProductService::createProduct(ProductDTO::fromArray(...))</code> → <code>redirect()-&gt;with(&#039;success&#039;, ...)</code>. Методи <code>update()</code> і <code>destroy()</code> аналогічно делегують сервісу.</p>
+<figure><img src="screenshots/09-code-controller-web-index.png" alt="Лістинг Web\ProductController — index, show, create і store без бізнес-логіки"><figcaption>Лістинг Web\ProductController — index, show, create і store без бізнес-логіки</figcaption></figure>
+<figure><img src="screenshots/09-code-controller-web-update.png" alt="Лістинг Web\ProductController — edit, update, destroy із Policy та сервісом"><figcaption>Лістинг Web\ProductController — edit, update, destroy із Policy та сервісом</figcaption></figure>
+<p>API-контролер <code>Api\V1\ProductApiController</code> викликає <strong>той самий</strong> <code>ProductService</code>. Різниця лише в транспорті: веб повертає Blade/redirect, API — <code>ProductResource</code> з HTTP 201. Це і є практичний доказ DRY: одне бізнес-правило, два канали.</p>
+<figure><img src="screenshots/09-code-controller-api.png" alt="Лістинг Api\V1\ProductApiController — store/update/destroy через спільний ProductService"><figcaption>Лістинг Api\V1\ProductApiController — store/update/destroy через спільний ProductService</figcaption></figure>
+<h3>4.4. Єдині FormRequest-правила</h3>
+<p>Валідація винесена у <code>StoreProductRequest</code> та <code>UpdateProductRequest</code>. Правила однакові для Web і API: <code>name</code> (3–255), <code>sku</code> (до 64, унікальний; при оновленні — <code>Rule::unique(...)-&gt;ignore($product-&gt;id)</code>), <code>price</code> (numeric, ≥ 0.01), <code>stock_qty</code> (integer, ≥ 0), <code>category_id</code> (exists), <code>description</code> (до 2000), <code>is_active</code> (boolean). Метод <code>authorize()</code> повертає <code>true</code>, бо справжня перевірка прав — у <code>ProductPolicy</code> через <code>$this-&gt;authorize()</code>.</p>
+<figure><img src="screenshots/09-code-request-product.png" alt="Лістинг StoreProductRequest і UpdateProductRequest — єдині правила для Web та API"><figcaption>Лістинг StoreProductRequest і UpdateProductRequest — єдині правила для Web та API</figcaption></figure>
+<h3>4.5. Рефакторинг решти сутностей предметної області</h3>
+<p><strong>OrderService.</strong> Створення замовлення виконується в транзакції, знижки синхронізуються через <code>discount_order</code>, після чого викликається єдиний <code>recalculateTotals()</code>. Раніше Web і legacy JSON API мали дві копії розрахунку з різними правилами; тепер обидва канали дають ідентичний результат, що доводить Feature-тест <code>test_web_and_api_order_totals_are_identical_with_discount</code>.</p>
+<figure><img src="screenshots/09-code-service-order-create.png" alt="Лістинг OrderService::create — транзакція, позиції, знижки"><figcaption>Лістинг OrderService::create — транзакція, позиції, знижки</figcaption></figure>
+<figure><img src="screenshots/09-code-service-order-totals.png" alt="Лістинг OrderService::recalculateTotals — єдине правило підсумків для Web і API"><figcaption>Лістинг OrderService::recalculateTotals — єдине правило підсумків для Web і API</figcaption></figure>
+<p><strong>ReviewService.</strong> Новий відгук завжди створюється з <code>is_approved = false</code>, навіть якщо клієнт надіслав <code>is_approved: true</code>. Схвалити або відхилити відгук може лише модератор (<code>admin</code>/<code>moderator</code>) — правило живе в сервісі, тому однаково діє і через Blade, і через API.</p>
+<figure><img src="screenshots/09-code-service-review.png" alt="Лістинг ReviewService — модерація відгуків в одному місці"><figcaption>Лістинг ReviewService — модерація відгуків в одному місці</figcaption></figure>
+<p><strong>CategoryService.</strong> Сервіс генерує slug, оновлює категорію та забороняє видалення, якщо в категорії є товари (зв&#039;язок 1:M), кидаючи <code>CategoryHasProductsException</code>. Контролер лише перетворює виняток у зрозуміле повідомлення.</p>
+<figure><img src="screenshots/09-code-service-category.png" alt="Лістинг CategoryService — slug і захист цілісності 1:M"><figcaption>Лістинг CategoryService — slug і захист цілісності 1:M</figcaption></figure>
+<h3>4.6. Транзакції та фонові завдання</h3>
+<p>Після створення товару <code>ProductService</code> ставить у чергу <code>SendProductCreatedNotificationJob</code> (реалізує <code>ShouldQueue</code>). Job диспетчеризується <strong>після</strong> коміту транзакції, тому фонове завдання не «бачить» неіснуючий запис і не гальмує HTTP-відповідь. У тестах використовується <code>Queue::fake()</code> та <code>Queue::assertPushed()</code>, щоб перевірити факт диспетчеризації без реального воркера.</p>
+<figure><img src="screenshots/09-code-job.png" alt="Лістинг SendProductCreatedNotificationJob — фонове сповіщення після створення товару"><figcaption>Лістинг SendProductCreatedNotificationJob — фонове сповіщення після створення товару</figcaption></figure>
+<h3>4.7. Маршрути без closures і <code>route:cache</code></h3>
+<p>Усі маршрути зареєстровані на контролери-класи; closures в <code>routes/web.php</code> і <code>routes/api.php</code> відсутні. API згруповано під <code>prefix(&#039;v1&#039;)-&gt;name(&#039;api.v1.&#039;)</code>: публічні <code>register</code>, <code>login</code>, читання <code>products/categories/discounts/reviews</code>, захищена група <code>auth:sanctum</code> із <code>apiResource(&#039;products&#039;)-&gt;except([&#039;index&#039;, &#039;show&#039;])</code>. Веб-маршрути товару захищені <code>product.access</code> та <code>auth:sanctum</code>, а <code>Route Model Binding</code> автоматично підставляє <code>Product $product</code>.</p>
+<figure><img src="screenshots/09-code-routes-api.png" alt="Лістинг routes/api.php — версіоноване API без closures"><figcaption>Лістинг routes/api.php — версіоноване API без closures</figcaption></figure>
+<figure><img src="screenshots/09-code-routes-web.png" alt="Лістинг routes/web.php — CRUD товару на контролерах"><figcaption>Лістинг routes/web.php — CRUD товару на контролерах</figcaption></figure>
+<p>Перевірка кешування маршрутів: <code>php artisan route:cache</code> завершується успішно, <code>route:list --path=api/v1</code> показує 13 маршрутів, після чого кеш очищується <code>route:clear</code>.</p>
+<figure><img src="screenshots/09-terminal-routes.png" alt="Термінал: route:cache, 13 маршрутів /api/v1 і route:clear"><figcaption>Термінал: route:cache, 13 маршрутів /api/v1 і route:clear</figcaption></figure>
+<h3>4.8. Вебінтерфейс після рефакторингу</h3>
+<p>Рефакторинг не змінив поведінку користувача: каталог, форма створення, flash-повідомлення та сторінка помилки працюють як раніше. Додатково виконано UI-полірування: мобільний navbar-toggler, активний пункт меню, hero на головній, адаптивна таблиця каталогу та footer із номером лабораторної.</p>
+<figure><img src="screenshots/09-web-home.png" alt="Головна сторінка — hero і навігація після UI-полірування"><figcaption>Головна сторінка — hero і навігація після UI-полірування</figcaption></figure>
+<figure><img src="screenshots/09-web-catalog.png" alt="Каталог товарів — гостьовий перегляд"><figcaption>Каталог товарів — гостьовий перегляд</figcaption></figure>
+<figure><img src="screenshots/09-web-catalog-owner.png" alt="Каталог під власником — товар, створений через форму ЛР 9"><figcaption>Каталог під власником — товар, створений через форму ЛР 9</figcaption></figure>
+<figure><img src="screenshots/09-web-create-form.png" alt="Форма створення товару — Blade + FormRequest"><figcaption>Форма створення товару — Blade + FormRequest</figcaption></figure>
+<figure><img src="screenshots/09-web-created-flash.png" alt="Flash-повідомлення після успішного створення товару"><figcaption>Flash-повідомлення після успішного створення товару</figcaption></figure>
+<figure><img src="screenshots/09-web-validation.png" alt="Помилки валідації FormRequest у формі створення"><figcaption>Помилки валідації FormRequest у формі створення</figcaption></figure>
+<p>Пряме звернення до чужого запису <code>/shop/1/edit</code> під іншим користувачем, як і раніше, повертає <strong>403 Forbidden</strong> — Policy не обходиться приховуванням кнопок у Blade.</p>
+<figure><img src="screenshots/09-web-403.png" alt="Сторінка 403 при спробі редагувати чужий товар"><figcaption>Сторінка 403 при спробі редагувати чужий товар</figcaption></figure>
+<p>Swagger UI після переносу контролерів у <code>Api\V1</code> і refactoring сервісів продовжує генерувати специфікацію та виконувати запити.</p>
+<figure><img src="screenshots/09-web-swagger.png" alt="Swagger UI — документація API після рефакторингу"><figcaption>Swagger UI — документація API після рефакторингу</figcaption></figure>
+<h3>4.9. Unit- та Feature-тести</h3>
+<p><strong>Unit-тести</strong> (<code>tests/Unit/ProductServiceTest.php</code>) перевіряють чисту логіку без БД і без Laravel: розрахунок ціни зі знижкою 15 % (1000 → 850), граничні значення 0 % і 100 %, виняток для 120 % та від&#039;ємного відсотка. Такі тести виконуються за мілісекунди й не потребують міграцій.</p>
+<figure><img src="screenshots/09-code-tests-unit.png" alt="Лістинг Unit-тестів ProductServiceTest"><figcaption>Лістинг Unit-тестів ProductServiceTest</figcaption></figure>
+<p><strong>Feature-тести</strong> перевіряють наскрізний конвеєр <code>Route → FormRequest → Policy → Service → БД → Job</code>:</p>
+<ul>
+<li><code>ProductCrudRefactoringTest</code>: створення через API з диспетчеризацією Job; невалідний payload не створює запис і не ставить Job; Web та API дають ідентичний стан БД; оновлювати товар через Web може лише власник.</li>
+<li><code>ServiceLayerRefactoringTest</code>: клієнт не може самостійно схвалити відгук через API; підсумки замовлення Web і API збігаються зі знижкою 10 %; категорію з товарами не можна видалити через Web.</li>
+<li><code>ReviewModerationTest</code>: новий відгук має статус «на модерації», дубль пари <code>(product_id, customer_id)</code> — помилка валідації, модератор може схвалити, немодератор — ні.</li>
+</ul>
+<figure><img src="screenshots/09-code-tests-feature-create.png" alt="Лістинг Feature-тесту ProductCrudRefactoringTest — створення через API і Job"><figcaption>Лістинг Feature-тесту ProductCrudRefactoringTest — створення через API і Job</figcaption></figure>
+<figure><img src="screenshots/09-code-tests-feature-web-api.png" alt="Лістинг Feature-тесту ProductCrudRefactoringTest — ідентичний стан Web і API"><figcaption>Лістинг Feature-тесту ProductCrudRefactoringTest — ідентичний стан Web і API</figcaption></figure>
+<figure><img src="screenshots/09-code-tests-service.png" alt="Лістинг ServiceLayerRefactoringTest — спільні правила для Order, Review, Category"><figcaption>Лістинг ServiceLayerRefactoringTest — спільні правила для Order, Review, Category</figcaption></figure>
+<p>Повний прогін: <strong>48 passed (146 assertions)</strong> приблизно за 2 секунди; Pint не знаходить стилістичних порушень.</p>
+<figure><img src="screenshots/09-terminal-test.png" alt="Термінал: php artisan test — 48 passed (146 assertions)"><figcaption>Термінал: php artisan test — 48 passed (146 assertions)</figcaption></figure>
+<figure><img src="screenshots/09-terminal-pint.png" alt="Термінал: Pint — passed"><figcaption>Термінал: Pint — passed</figcaption></figure>
+<h3>4.10. Моніторинг помилок Sentry</h3>
+<p>Інтеграція Sentry складається з трьох частин:</p>
+<ol>
+<li>пакет <code>sentry/sentry-laravel</code> ^4.31 у <code>composer.json</code>;</li>
+<li>ключі <code>SENTRY_LARAVEL_DSN</code>, <code>SENTRY_TRACES_SAMPLE_RATE</code>, <code>SENTRY_SEND_DEFAULT_PII</code> у <code>.env.example</code>;</li>
+<li>підключення <code>Sentry\Laravel\Integration::handles($exceptions)</code> у <code>bootstrap/app.php</code>, яке перехоплює винятки, збирає Stack Trace, HTTP-контекст і дані користувача.</li>
+</ol>
+<p>Для перевірки створено діагностичний контролер <code>Diagnostics\SentryTestController</code>: він кидає <code>RuntimeException</code> від імені авторизованого користувача. Маршрути <code>/debug/sentry-test</code> та <code>/api/v1/debug/sentry-test</code> реєструються <strong>лише</strong> при <code>app()-&gt;isLocal()</code> і вимагають автентифікації, тому в продакшн-середовищі не існують.</p>
+<figure><img src="screenshots/09-code-sentry.png" alt="Лістинг bootstrap/app.php і SentryTestController — інтеграція та діагностика"><figcaption>Лістинг bootstrap/app.php і SentryTestController — інтеграція та діагностика</figcaption></figure>
+<p>Після входу під <code>owner@lab.test</code> перехід на <code>/debug/sentry-test</code> повертає сторінку <strong>500 Internal Server Error</strong> з <code>RuntimeException</code> — це підтверджує, що виняток проходить через обробник помилок, який перехоплює Sentry.</p>
+<figure><img src="screenshots/09-web-sentry-error.png" alt="Локальна сторінка 500 із RuntimeException для перевірки Sentry"><figcaption>Локальна сторінка 500 із RuntimeException для перевірки Sentry</figcaption></figure>
+<blockquote><p><strong>Чесно про стан Sentry.</strong> У середовищі виконання цього звіту <code>SENTRY_LARAVEL_DSN</code> порожній, тому подія не надсилається у зовнішній проєкт sentry.io і реальний dashboard показати неможливо: <code>php artisan sentry:test</code> завершився б із <code>Could not discover DSN!</code>. Наведені скріншоти демонструють код інтеграції та локальне відтворення винятку. Для повного демо достатньо вписати DSN у <code>.env</code>, виконати <code>php artisan config:clear</code> і повторити запит — у Sentry з&#039;являться Stack Trace (<code>SentryTestController::__invoke</code>), Request (URL, метод, заголовки), User (ID та email при <code>SENTRY_SEND_DEFAULT_PII=true</code>) і Environment <code>local</code>.</p></blockquote>
+<h3>4.11. GitHub Actions і повний CI/CD-цикл</h3>
+<p>PR #27 пройшов пайплайн <code>PHP CI Application</code>: Composer install → міграції → Pint → <code>php artisan test</code>. Run <a href="https://github.com/Al-Hav-ic/ci-cd-lab/actions/runs/47208082026">47208082026</a> завершився успішно за 33 секунди. PR містить 53 файли; після перевірки його злито в <code>main</code> (адміністративним обходом branch protection за рішенням власника репозиторію).</p>
+<figure><img src="screenshots/09-github-actions.png" alt="GitHub Actions — зелений пайплайн для PR #27"><figcaption>GitHub Actions — зелений пайплайн для PR #27</figcaption></figure>
+<figure><img src="screenshots/09-github-pr.png" alt="Pull Request #27 — опис, 9 комітів, 53 файли"><figcaption>Pull Request #27 — опис, 9 комітів, 53 файли</figcaption></figure>
+<figure><img src="screenshots/09-github-pr-files.png" alt="PR #27 — список змінених файлів"><figcaption>PR #27 — список змінених файлів</figcaption></figure>
+<figure><img src="screenshots/09-github-commits.png" alt="Історія комітів main після злиття ЛР 9"><figcaption>Історія комітів main після злиття ЛР 9</figcaption></figure>
+</section>
+<section class="chapter" id="5-скріншоти">
+<h2>5. Скріншоти</h2>
+<table><thead><tr><th>№</th><th>Файл</th><th>Що демонструє</th></tr></thead><tbody>
+<tr><td>01</td><td><code>09-code-dto-product.png</code></td><td>DTO <code>ProductDTO</code>: типізовані дані, <code>fromArray</code>/<code>toArray</code></td></tr>
+<tr><td>02</td><td><code>09-code-service-product-create.png</code></td><td><code>ProductService::createProduct()</code>: транзакція, Job після коміту</td></tr>
+<tr><td>03</td><td><code>09-code-service-product-update.png</code></td><td><code>updateProduct</code>, <code>deleteProduct</code>, <code>calculateDiscountedPrice</code></td></tr>
+<tr><td>04</td><td><code>09-code-request-product.png</code></td><td>єдині FormRequest-правила Store/Update</td></tr>
+<tr><td>05</td><td><code>09-code-controller-web-index.png</code></td><td>тонкий Web-контролер: index/show/create/store</td></tr>
+<tr><td>06</td><td><code>09-code-controller-web-update.png</code></td><td>Web-контролер: edit/update/destroy + Policy</td></tr>
+<tr><td>07</td><td><code>09-code-controller-api.png</code></td><td>API-контролер викликає той самий сервіс</td></tr>
+<tr><td>08</td><td><code>09-code-service-order-create.png</code></td><td><code>OrderService::create()</code> — транзакція і знижки</td></tr>
+<tr><td>09</td><td><code>09-code-service-order-totals.png</code></td><td>єдиний <code>recalculateTotals()</code> для Web і API</td></tr>
+<tr><td>10</td><td><code>09-code-service-review.png</code></td><td>правила модерації відгуків у сервісі</td></tr>
+<tr><td>11</td><td><code>09-code-service-category.png</code></td><td>slug і захист цілісності 1:M</td></tr>
+<tr><td>12</td><td><code>09-code-job.png</code></td><td>фонове завдання <code>SendProductCreatedNotificationJob</code></td></tr>
+<tr><td>13</td><td><code>09-code-routes-api.png</code></td><td><code>routes/api.php</code> без closures</td></tr>
+<tr><td>14</td><td><code>09-code-routes-web.png</code></td><td><code>routes/web.php</code> на контролерах</td></tr>
+<tr><td>15</td><td><code>09-code-sentry.png</code></td><td><code>bootstrap/app.php</code> + <code>SentryTestController</code></td></tr>
+<tr><td>16</td><td><code>09-code-tests-unit.png</code></td><td>Unit-тести <code>ProductServiceTest</code></td></tr>
+<tr><td>17</td><td><code>09-code-tests-feature-create.png</code></td><td>Feature-тест: API + Job</td></tr>
+<tr><td>18</td><td><code>09-code-tests-feature-web-api.png</code></td><td>Feature-тест: ідентичний стан Web/API</td></tr>
+<tr><td>19</td><td><code>09-code-tests-service.png</code></td><td>Feature-тест: Order/Review/Category</td></tr>
+<tr><td>20</td><td><code>09-terminal-test.png</code></td><td><code>php artisan test</code>: 48 passed (146 assertions)</td></tr>
+<tr><td>21</td><td><code>09-terminal-routes.png</code></td><td><code>route:cache</code>, 13 маршрутів <code>/api/v1</code></td></tr>
+<tr><td>22</td><td><code>09-terminal-pint.png</code></td><td><code>pint --test</code>: passed</td></tr>
+<tr><td>23</td><td><code>09-web-home.png</code></td><td>головна сторінка після UI-полірування</td></tr>
+<tr><td>24</td><td><code>09-web-catalog.png</code></td><td>каталог для гостя</td></tr>
+<tr><td>25</td><td><code>09-web-catalog-owner.png</code></td><td>каталог під власником, створений товар</td></tr>
+<tr><td>26</td><td><code>09-web-create-form.png</code></td><td>форма створення товару</td></tr>
+<tr><td>27</td><td><code>09-web-created-flash.png</code></td><td>flash-повідомлення про створення</td></tr>
+<tr><td>28</td><td><code>09-web-validation.png</code></td><td>помилки валідації FormRequest</td></tr>
+<tr><td>29</td><td><code>09-web-403.png</code></td><td>403 на чужий <code>/shop/{id}/edit</code></td></tr>
+<tr><td>30</td><td><code>09-web-swagger.png</code></td><td>Swagger UI після рефакторингу</td></tr>
+<tr><td>31</td><td><code>09-web-sentry-error.png</code></td><td>локальна сторінка 500 для Sentry</td></tr>
+<tr><td>32</td><td><code>09-github-actions.png</code></td><td>зелений GitHub Actions</td></tr>
+<tr><td>33</td><td><code>09-github-pr.png</code></td><td>Pull Request #27</td></tr>
+<tr><td>34</td><td><code>09-github-pr-files.png</code></td><td>файли PR #27</td></tr>
+<tr><td>35</td><td><code>09-github-commits.png</code></td><td>історія комітів <code>main</code></td></tr>
+</tbody></table>
+</section>
+<section class="chapter" id="6-висновки">
+<h2>6. Висновки</h2>
+<ol>
+<li><strong>Сервісний шар усунув головне джерело дефектів — дублювання.</strong> Створення й оновлення товару тепер існує в одному місці (<code>ProductService</code>), а веб- і API-контролери лише делегують йому роботу. Сумарний обсяг контролерів чотирьох сутностей зменшився з 658 до 477 непорожніх рядків (−27 %), а кількість копій бізнес-правил — до однієї.</li>
+<li><strong>Тонкий контролер став справді тонким.</strong> Його відповідальність обмежується HTTP: прийняти запит, викликати <code>authorize()</code>, передати DTO в сервіс і сформувати Blade/JSON-відповідь. Це відповідає SRP і робить контролер читабельним за кілька секунд.</li>
+<li><strong>FormRequest + DTO розділили валідацію, транспорт і бізнес-логіку.</strong> Однакові правила для Web та API живуть у <code>StoreProductRequest</code>/<code>UpdateProductRequest</code>; сервіс не залежить від <code>Illuminate\Http\Request</code> і придатний для виклику з черги, команди чи Unit-тесту.</li>
+<li><strong>DRY підтверджено тестом, а не словами.</strong> <code>ServiceLayerRefactoringTest::test_web_and_api_order_totals_are_identical_with_discount</code> створює замовлення через Blade-форму та через JSON API з тією самою знижкою і порівнює підсумки в БД. Обидва канали використовують один <code>OrderService::recalculateTotals()</code>.</li>
+<li><strong>Маршрути готові до кешування.</strong> Після видалення closures <code>php artisan route:cache</code> працює без помилок, а <code>route:list --path=api/v1</code> показує 13 маршрутів. Це важливо для продакшн-деплою, де кеш маршрутів скорочує час старту застосунку.</li>
+<li><strong>Тести стали запобіжником рефакторингу.</strong> 48 тестів / 146 assertions покривають чисту логіку (Unit), наскрізний конвеєр (Feature), права доступу, модерацію відгуків і збіг підсумків замовлень. Саме тести дозволили змінювати архітектуру без страху зламати поведінку.</li>
+<li><strong>Sentry інтегровано в обробник винятків, але повне демо потребує DSN.</strong> <code>Integration::handles($exceptions)</code> і діагностичний маршрут готові; локальна сторінка 500 підтверджує проходження винятку. Оскільки <code>SENTRY_LARAVEL_DSN</code> у середовищі порожній, реальний dashboard не наводиться — це відображено чесно, без фіктивних скріншотів.</li>
+<li><strong>Повний CI/CD-цикл відпрацьовано.</strong> Гілка → 9 комітів → PR #27 (53 файли) → зелений GitHub Actions за 33 секунди → злиття в <code>main</code>. Наступні зміни проходять той самий автоматичний контроль: Pint і 48 тестів.</li>
+</ol>
+</section>
+  </main>
+</div>
+
+<p class="foot">HTML-версія звіту згенерована з <code>lab9/REPORT.md</code>. Для PDF: відкрити у Chrome → Друк → Зберегти як PDF (A4).</p>
+</body>
+</html>

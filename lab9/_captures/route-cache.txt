@@ -1,0 +1,26 @@
+$ php artisan route:cache
+
+   INFO  Routes cached successfully.  
+
+$ php artisan route:list --path=api/v1
+
+
+  GET|HEAD        api/v1/categories ....................... api.v1.categories › Api\V1\CatalogApiController@categories
+  GET|HEAD        api/v1/debug/sentry-test ............... api.v1.debug.sentry-test › Diagnostics\SentryTestController
+  GET|HEAD        api/v1/discounts .......................... api.v1.discounts › Api\V1\CatalogApiController@discounts
+  POST            api/v1/login ............................................ api.v1.login › Api\V1\AuthController@login
+  POST            api/v1/logout ......................................... api.v1.logout › Api\V1\AuthController@logout
+  GET|HEAD        api/v1/products .......................... api.v1.products.index › Api\V1\ProductApiController@index
+  POST            api/v1/products .......................... api.v1.products.store › Api\V1\ProductApiController@store
+  GET|HEAD        api/v1/products/{product} .................. api.v1.products.show › Api\V1\ProductApiController@show
+  PUT|PATCH       api/v1/products/{product} .............. api.v1.products.update › Api\V1\ProductApiController@update
+  DELETE          api/v1/products/{product} ............ api.v1.products.destroy › Api\V1\ProductApiController@destroy
+  POST            api/v1/register ................................... api.v1.register › Api\V1\AuthController@register
+  GET|HEAD        api/v1/reviews ................................ api.v1.reviews › Api\V1\CatalogApiController@reviews
+  GET|HEAD        api/v1/user ............................................... api.v1.user › Api\V1\AuthController@user
+
+                                                                                                   Showing [13] routes
+
+$ php artisan route:clear
+
+   INFO  Route cache cleared successfully.  
