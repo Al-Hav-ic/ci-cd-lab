@@ -239,7 +239,7 @@ php artisan test
 D:\PhPLabs\_tools\php\php.exe vendor\bin\pint --test
 ```
 
-Очікуємо `PASS` і код виходу 0 (`$LASTEXITCODE` = 0).
+Очікуємо `{"tool":"pint","result":"passed"}` і код виходу 0.
 
 ### 4.4 Кеш маршрутів `route:cache`
 
@@ -334,7 +334,7 @@ php artisan route:clear
 ## 8. Перед здачею (чеклист)
 
 - [ ] `php artisan test` → 48 passed
-- [ ] `D:\PhPLabs\_tools\php\php.exe vendor\bin\pint --test` → PASS
+- [ ] `D:\PhPLabs\_tools\php\php.exe vendor\bin\pint --test` → `"result":"passed"`
 - [ ] `php artisan route:cache` → успішно, потім `php artisan route:clear`
 - [ ] `.env` з реальним DSN **не закомічено** (перевір `git status`)
 - [ ] `.env.example` містить `SENTRY_LARAVEL_DSN=` (порожній)
