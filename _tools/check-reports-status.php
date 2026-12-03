@@ -7,7 +7,6 @@ declare(strict_types=1);
  * For each docx: unzip fresh, validate XML, count drawings/images,
  * placeholders, headings, paragraphs, tables, captions.
  */
-
 $base = 'C:/Users/Alex/AppData/Local/Temp/opencode/status';
 $docs = [
     1 => 'Лабораторна_робота_1_CI-CD.docx',
@@ -23,33 +22,35 @@ $docs = [
 $wp = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 
 foreach ($docs as $lab => $name) {
-    $src = 'D:/PhPLabs/' . $name;
-    if (!is_file($src)) {
-        echo "lab{$lab}: MISSING FILE ({$name})" . PHP_EOL;
+    $src = 'D:/PhPLabs/'.$name;
+    if (! is_file($src)) {
+        echo "lab{$lab}: MISSING FILE ({$name})".PHP_EOL;
+
         continue;
     }
-    $dir = $base . '/lab' . $lab;
-    if (!is_dir($dir)) {
+    $dir = $base.'/lab'.$lab;
+    if (! is_dir($dir)) {
         mkdir($dir, 0777, true);
     }
 
     // unzip fresh
-    $zip = new ZipArchive();
+    $zip = new ZipArchive;
     if ($zip->open($src) !== true) {
-        echo "lab{$lab}: ZIP BROKEN" . PHP_EOL;
+        echo "lab{$lab}: ZIP BROKEN".PHP_EOL;
+
         continue;
     }
     $zip->extractTo($dir);
     $zip->close();
 
-    $docPath = $dir . '/word/document.xml';
-    $doc = new DOMDocument();
+    $docPath = $dir.'/word/document.xml';
+    $doc = new DOMDocument;
     $valid = $doc->load($docPath);
     $docXml = (string) file_get_contents($docPath);
 
     $drawings = substr_count($docXml, '<w:drawing>');
     $placeholders = substr_count(strip_tags($docXml), 'МІСЦЕ ДЛЯ СКРІНШОТУ');
-    $media = glob($dir . '/word/media/*.*') ?: [];
+    $media = glob($dir.'/word/media/*.*') ?: [];
     $mediaBytes = 0;
     foreach ($media as $m) {
         $mediaBytes += filesize($m);
@@ -67,15 +68,15 @@ foreach ($docs as $lab => $name) {
     $drawRows = substr_count($docXml, 'Рис. ');
 
     $size = filesize($src);
-    echo "lab{$lab}: " . str_pad((string) round($size / 1024), 5, ' ', STR_PAD_LEFT) . "KB"
-        . ' xml=' . ($valid ? 'OK' : 'BROKEN')
-        . ' h1/h2/h3=' . $h1 . '/' . $h2 . '/' . $h3
-        . ' paras=' . $paras
-        . ' tables=' . $tables
-        . ' images=' . $drawings
-        . ' (media ' . count($media) . ' files, ' . round($mediaBytes / 1024) . 'KB)'
-        . ' captions=' . $drawRows
-        . ' placeholders=' . $placeholders
-        . ' textChars=' . $totalText
-        . PHP_EOL;
+    echo "lab{$lab}: ".str_pad((string) round($size / 1024), 5, ' ', STR_PAD_LEFT).'KB'
+        .' xml='.($valid ? 'OK' : 'BROKEN')
+        .' h1/h2/h3='.$h1.'/'.$h2.'/'.$h3
+        .' paras='.$paras
+        .' tables='.$tables
+        .' images='.$drawings
+        .' (media '.count($media).' files, '.round($mediaBytes / 1024).'KB)'
+        .' captions='.$drawRows
+        .' placeholders='.$placeholders
+        .' textChars='.$totalText
+        .PHP_EOL;
 }

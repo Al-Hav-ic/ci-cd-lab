@@ -5,12 +5,12 @@ declare(strict_types=1);
 $src = $argv[1];
 $out = rtrim($argv[2], '/');
 
-if (!is_dir($out) && !mkdir($out, 0777, true) && !is_dir($out)) {
+if (! is_dir($out) && ! mkdir($out, 0777, true) && ! is_dir($out)) {
     fwrite(STDERR, "mkdir failed\n");
     exit(1);
 }
 
-$zip = new ZipArchive();
+$zip = new ZipArchive;
 $ok = $zip->open($src);
 if ($ok !== true) {
     fwrite(STDERR, "zip open failed: {$zip->getStatusString()}\n");
@@ -24,15 +24,16 @@ for ($i = 0; $i < $zip->numFiles; $i++) {
         $name = substr($name, 1);
     }
     $rel = ltrim($name, '/');
-    $target = $out . '/' . $rel;
+    $target = $out.'/'.$rel;
     if (str_ends_with($rel, '/')) {
-        if (!is_dir($target) && !mkdir($target, 0777, true) && !is_dir($target)) {
+        if (! is_dir($target) && ! mkdir($target, 0777, true) && ! is_dir($target)) {
             continue;
         }
+
         continue;
     }
     $dir = dirname($target);
-    if (!is_dir($dir) && !mkdir($dir, 0777, true) && !is_dir($dir)) {
+    if (! is_dir($dir) && ! mkdir($dir, 0777, true) && ! is_dir($dir)) {
         continue;
     }
     $data = $zip->getFromIndex($i);

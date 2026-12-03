@@ -7,12 +7,11 @@ declare(strict_types=1);
  *
  * Usage: php docx-to-text.php <document.xml> <out.txt>
  */
-
 $src = $argv[1];
 $outPath = $argv[2];
 
-$doc = new DOMDocument();
-if (!$doc->load($src)) {
+$doc = new DOMDocument;
+if (! $doc->load($src)) {
     fwrite(STDERR, "DOM load failed\n");
     exit(1);
 }
@@ -83,7 +82,7 @@ function styleLevel(string $style): int
 $lines = [];
 $blocks = [];
 foreach ($body->childNodes as $child) {
-    if (!$child instanceof DOMElement) {
+    if (! $child instanceof DOMElement) {
         continue;
     }
     $name = $child->localName;
@@ -92,18 +91,18 @@ foreach ($body->childNodes as $child) {
     } elseif ($name === 'tbl') {
         $rows = [];
         foreach ($child->childNodes as $trn) {
-            if (!$trn instanceof DOMElement || $trn->localName !== 'tr') {
+            if (! $trn instanceof DOMElement || $trn->localName !== 'tr') {
                 continue;
             }
             $row = [];
             foreach ($trn->childNodes as $tcn) {
-                if (!$tcn instanceof DOMElement || $tcn->localName !== 'tc') {
+                if (! $tcn instanceof DOMElement || $tcn->localName !== 'tc') {
                     continue;
                 }
                 $cell = '';
                 foreach ($tcn->childNodes as $pn) {
                     if ($pn instanceof DOMElement && $pn->localName === 'p') {
-                        $cell .= paraText($pn) . ' | ';
+                        $cell .= paraText($pn).' | ';
                     }
                 }
                 $row[] = trim($cell, ' |');
@@ -118,17 +117,17 @@ foreach ($blocks as $b) {
     if ($b['type'] === 'p') {
         $lvl = styleLevel($b['style']);
         if ($lvl > 0) {
-            $lines[] = str_repeat('#', $lvl) . ' ' . $b['text'];
+            $lines[] = str_repeat('#', $lvl).' '.$b['text'];
         } else {
             $lines[] = $b['text'];
         }
     } else {
         $lines[] = '';
         foreach ($b['rows'] as $r) {
-            $lines[] = '- ' . implode(' | ', $r);
+            $lines[] = '- '.implode(' | ', $r);
         }
     }
 }
 
-file_put_contents($outPath, implode("\n", $lines) . "\n");
+file_put_contents($outPath, implode("\n", $lines)."\n");
 echo "ok\n";

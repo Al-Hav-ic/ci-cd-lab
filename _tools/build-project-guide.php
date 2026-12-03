@@ -10,7 +10,6 @@ declare(strict_types=1);
  *   - workspace root: D:/PhPLabs/project-guide.html    → back-link to theory-index.html
  *   - repository:     ci-cd-lab/docs/guide.html        → back-link to docs/theory/index.html
  */
-
 $root = dirname(__DIR__);
 $repo = $root.'/ci-cd-lab';
 $styleFile = $root.'/theory-lab1.html';

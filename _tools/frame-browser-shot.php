@@ -7,11 +7,10 @@ declare(strict_types=1);
  *
  * Usage: php frame-browser-shot.php <in.png> <out.png> <tab-title> <url>
  */
-
 $chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 [$self, $in, $out, $tabTitle, $url] = $argv + [null, null, null, 'Сторінка', 'http://127.0.0.1:8000'];
 
-if (!is_file((string) $in)) {
+if (! is_file((string) $in)) {
     fwrite(STDERR, "missing input: {$in}\n");
     exit(1);
 }
@@ -85,19 +84,19 @@ HTML;
 $htmlPath = preg_replace('/\.png$/i', '.html', (string) $out);
 file_put_contents($htmlPath, $html);
 
-$outAbs = preg_match('/^[A-Za-z]:[\\\\\\/]/', (string) $out) ? $out : getcwd() . DIRECTORY_SEPARATOR . $out;
-$htmlAbs = preg_match('/^[A-Za-z]:[\\\\\\/]/', $htmlPath) ? $htmlPath : getcwd() . DIRECTORY_SEPARATOR . $htmlPath;
+$outAbs = preg_match('/^[A-Za-z]:[\\\\\\/]/', (string) $out) ? $out : getcwd().DIRECTORY_SEPARATOR.$out;
+$htmlAbs = preg_match('/^[A-Za-z]:[\\\\\\/]/', $htmlPath) ? $htmlPath : getcwd().DIRECTORY_SEPARATOR.$htmlPath;
 
-$cmd = '"' . $chrome . '" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1'
-    . ' --no-first-run --user-data-dir="C:/Users/Alex/AppData/Local/Temp/opencode/chrome-profile"'
-    . ' --screenshot="' . $outAbs . '" --window-size="' . $imgW . ',' . $height . '"'
-    . ' --default-background-color=FFEEF1F5'
-    . ' "file:///' . str_replace('\\', '/', $htmlAbs) . '" 2>&1';
+$cmd = '"'.$chrome.'" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1'
+    .' --no-first-run --user-data-dir="C:/Users/Alex/AppData/Local/Temp/opencode/chrome-profile"'
+    .' --screenshot="'.$outAbs.'" --window-size="'.$imgW.','.$height.'"'
+    .' --default-background-color=FFEEF1F5'
+    .' "file:///'.str_replace('\\', '/', $htmlAbs).'" 2>&1';
 exec($cmd, $output, $rc);
 unset($output);
 
-if (!is_file($outAbs)) {
+if (! is_file($outAbs)) {
     fwrite(STDERR, "chrome failed (rc={$rc}) for {$outAbs}\n");
     exit(1);
 }
-echo 'PNG ' . $outAbs . ' ' . $imgW . 'x' . $height . PHP_EOL;
+echo 'PNG '.$outAbs.' '.$imgW.'x'.$height.PHP_EOL;

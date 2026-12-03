@@ -8,7 +8,6 @@ declare(strict_types=1);
  *
  * Output width 760px, font 12px -> readable when embedded in Word.
  */
-
 $root = 'D:/PhPLabs/ci-cd-lab';
 $tools = 'D:/PhPLabs/_tools';
 $php = 'D:/PhPLabs/_tools/php/php.exe';
@@ -48,20 +47,20 @@ $shots = [
 $width = 760;
 $failed = [];
 foreach ($shots as [$lab, $name, $title, $files]) {
-    $out = 'D:/PhPLabs/' . $lab . '/screenshots/' . $name;
-    $args = array_map(static fn (string $f): string => $root . '/' . $f, $files);
-    $cmd = [$php, $tools . '/render-shot.php', $out, $title, (string) $width, ...$args];
+    $out = 'D:/PhPLabs/'.$lab.'/screenshots/'.$name;
+    $args = array_map(static fn (string $f): string => $root.'/'.$f, $files);
+    $cmd = [$php, $tools.'/render-shot.php', $out, $title, (string) $width, ...$args];
     $cmdStr = implode(' ', array_map(
-        static fn (string $s): string => '"' . $s . '"',
+        static fn (string $s): string => '"'.$s.'"',
         $cmd
     ));
-    exec($cmdStr . ' 2>&1', $output, $rc);
-    echo implode(' | ', $output) . PHP_EOL;
-    if ($rc !== 0 || !is_file($out)) {
+    exec($cmdStr.' 2>&1', $output, $rc);
+    echo implode(' | ', $output).PHP_EOL;
+    if ($rc !== 0 || ! is_file($out)) {
         $failed[] = $name;
     }
     unset($output);
 }
 
-echo $failed === [] ? 'ALL SHOTS OK' : 'FAILED: ' . implode(', ', $failed);
+echo $failed === [] ? 'ALL SHOTS OK' : 'FAILED: '.implode(', ', $failed);
 echo PHP_EOL;

@@ -10,7 +10,6 @@ declare(strict_types=1);
  * Style matches render-terminal-html.php (mode=code), but with configurable
  * width/font so Word output stays readable (12px font at ~760px width).
  */
-
 $chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 $outPng = $argv[1];
 $title = $argv[2];
@@ -37,12 +36,12 @@ foreach ($specs as $spec) {
         $start = (int) $m[2];
         $end = (int) $m[3];
     }
-    if (!is_file($path)) {
+    if (! is_file($path)) {
         fwrite(STDERR, "missing source: {$path}\n");
         exit(1);
     }
     $rel = str_replace('D:/PhPLabs/ci-cd-lab/', '', str_replace('\\', '/', $path));
-    $lines[] = '// ===== ' . $rel . ($start !== null ? " (рядки {$start}-{$end})" : '') . ' =====';
+    $lines[] = '// ===== '.$rel.($start !== null ? " (рядки {$start}-{$end})" : '').' =====';
     $src = file($path, FILE_IGNORE_NEW_LINES) ?: [];
     $sel = [];
     $idx = 0;
@@ -68,7 +67,7 @@ foreach ($specs as $spec) {
 $clean = [];
 foreach ($lines as $l) {
     $l = str_replace("\x1b", '', $l);
-    $l = str_replace("﻿", '', $l);
+    $l = str_replace('﻿', '', $l);
     $l = preg_replace('/[ \t]+$/u', '', $l) ?? $l;
     if (trim($l) === '') {
         continue;
@@ -99,7 +98,7 @@ foreach ($clean as $t) {
         $cls = 'ln yellow';
         $style = 'color: rgb(220, 220, 170);';
     }
-    $body .= '<div class="' . $cls . '" style="' . $style . '">' . htmlspecialchars($t, ENT_QUOTES) . '</div>';
+    $body .= '<div class="'.$cls.'" style="'.$style.'">'.htmlspecialchars($t, ENT_QUOTES).'</div>';
 }
 
 $height = 60 + count($clean) * $lineH + 6;
@@ -134,18 +133,18 @@ HTML;
 
 $htmlPath = preg_replace('/\.png$/i', '.html', $outPng);
 file_put_contents($htmlPath, $html);
-echo 'HTML ' . $htmlPath . ' lines=' . count($clean) . ' size=' . $width . 'x' . $height . PHP_EOL;
+echo 'HTML '.$htmlPath.' lines='.count($clean).' size='.$width.'x'.$height.PHP_EOL;
 
-$cmd = '"' . $chrome . '" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1'
-    . ' --no-first-run --user-data-dir="C:/Users/Alex/AppData/Local/Temp/opencode/chrome-profile"'
-    . ' --screenshot="' . $outPng . '" --window-size="' . $width . ',' . $height . '"'
-    . ' --default-background-color=00000000'
-    . ' "file:///' . str_replace('\\', '/', $htmlPath) . '" 2>&1';
+$cmd = '"'.$chrome.'" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1'
+    .' --no-first-run --user-data-dir="C:/Users/Alex/AppData/Local/Temp/opencode/chrome-profile"'
+    .' --screenshot="'.$outPng.'" --window-size="'.$width.','.$height.'"'
+    .' --default-background-color=00000000'
+    .' "file:///'.str_replace('\\', '/', $htmlPath).'" 2>&1';
 exec($cmd, $output, $rc);
 unset($output);
 
-if (!is_file($outPng)) {
+if (! is_file($outPng)) {
     fwrite(STDERR, "chrome failed (rc={$rc}) for {$outPng}\n");
     exit(1);
 }
-echo 'PNG ' . $outPng . ' bytes=' . filesize($outPng) . PHP_EOL;
+echo 'PNG '.$outPng.' bytes='.filesize($outPng).PHP_EOL;

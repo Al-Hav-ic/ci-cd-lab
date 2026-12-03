@@ -14,7 +14,6 @@ declare(strict_types=1);
  * title bar with minimise / maximise / close buttons and Segoe UI chrome.
  * The editor body stays dark (VS Code / Windows Terminal dark theme).
  */
-
 $chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 $outPng = $argv[1] ?? '';
 $title = $argv[2] ?? 'Visual Studio Code';
@@ -38,7 +37,7 @@ $isTerminal = $mode === 'terminal';
 
 if ($isTerminal) {
     foreach ($specs as $spec) {
-        if (!is_file($spec)) {
+        if (! is_file($spec)) {
             fwrite(STDERR, "missing capture: {$spec}\n");
             exit(1);
         }
@@ -67,12 +66,12 @@ if ($isTerminal) {
             $start = (int) $m[2];
             $end = (int) $m[3];
         }
-        if (!is_file($path)) {
+        if (! is_file($path)) {
             fwrite(STDERR, "missing source: {$path}\n");
             exit(1);
         }
         $rel = str_replace('D:/PhPLabs/ci-cd-lab/', '', str_replace('\\', '/', $path));
-        $lines[] = '// ===== ' . $rel . ($start !== null ? " (рядки {$start}-{$end})" : '') . ' =====';
+        $lines[] = '// ===== '.$rel.($start !== null ? " (рядки {$start}-{$end})" : '').' =====';
         $src = file($path, FILE_IGNORE_NEW_LINES) ?: [];
         $idx = 0;
         foreach ($src as $ln) {
@@ -90,7 +89,7 @@ $clean = [];
 foreach ($lines as $l) {
     $l = str_replace(["\x1b", "\u{FEFF}", "\u{00A0}"], ['', '', ' '], $l);
     $l = preg_replace('/[ \t]+$/u', '', $l) ?? $l;
-    if (!$isTerminal && trim($l) === '') {
+    if (! $isTerminal && trim($l) === '') {
         continue;
     }
     if (mb_strlen($l) > $maxChars) {
@@ -132,7 +131,7 @@ foreach ($clean as $t) {
             $colour = 'rgb(206,145,120)';
         }
     }
-    $body .= '<div class="ln" style="color:' . $colour . '">' . htmlspecialchars($t, ENT_QUOTES, 'UTF-8') . '</div>';
+    $body .= '<div class="ln" style="color:'.$colour.'">'.htmlspecialchars($t, ENT_QUOTES, 'UTF-8').'</div>';
 }
 
 $titleH = 36;
@@ -202,21 +201,21 @@ HTML;
 
 $htmlPath = preg_replace('/\.png$/i', '.html', $outPng);
 file_put_contents($htmlPath, $html);
-echo 'HTML ' . $htmlPath . ' lines=' . count($clean) . ' size=' . $width . 'x' . $height . PHP_EOL;
+echo 'HTML '.$htmlPath.' lines='.count($clean).' size='.$width.'x'.$height.PHP_EOL;
 
-$outPngAbs = str_starts_with($outPng, '/') || preg_match('/^[A-Za-z]:[\\\\\\/]/', $outPng) ? $outPng : getcwd() . DIRECTORY_SEPARATOR . $outPng;
-$htmlPathAbs = str_starts_with($htmlPath, '/') || preg_match('/^[A-Za-z]:[\\\\\\/]/', $htmlPath) ? $htmlPath : getcwd() . DIRECTORY_SEPARATOR . $htmlPath;
+$outPngAbs = str_starts_with($outPng, '/') || preg_match('/^[A-Za-z]:[\\\\\\/]/', $outPng) ? $outPng : getcwd().DIRECTORY_SEPARATOR.$outPng;
+$htmlPathAbs = str_starts_with($htmlPath, '/') || preg_match('/^[A-Za-z]:[\\\\\\/]/', $htmlPath) ? $htmlPath : getcwd().DIRECTORY_SEPARATOR.$htmlPath;
 
-$cmd = '"' . $chrome . '" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1'
-    . ' --no-first-run --user-data-dir="C:/Users/Alex/AppData/Local/Temp/opencode/chrome-profile"'
-    . ' --screenshot="' . $outPngAbs . '" --window-size="' . $width . ',' . $height . '"'
-    . ' --default-background-color=FFEEF1F5'
-    . ' "file:///' . str_replace('\\', '/', $htmlPathAbs) . '" 2>&1';
+$cmd = '"'.$chrome.'" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1'
+    .' --no-first-run --user-data-dir="C:/Users/Alex/AppData/Local/Temp/opencode/chrome-profile"'
+    .' --screenshot="'.$outPngAbs.'" --window-size="'.$width.','.$height.'"'
+    .' --default-background-color=FFEEF1F5'
+    .' "file:///'.str_replace('\\', '/', $htmlPathAbs).'" 2>&1';
 exec($cmd, $output, $rc);
 unset($output);
 
-if (!is_file($outPngAbs)) {
+if (! is_file($outPngAbs)) {
     fwrite(STDERR, "chrome failed (rc={$rc}) for {$outPng}\n");
     exit(1);
 }
-echo 'PNG ' . $outPng . ' bytes=' . filesize($outPng) . PHP_EOL;
+echo 'PNG '.$outPng.' bytes='.filesize($outPng).PHP_EOL;

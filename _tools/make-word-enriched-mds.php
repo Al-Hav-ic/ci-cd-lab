@@ -9,7 +9,6 @@ declare(strict_types=1);
  *
  * Lab 6 REPORT.md already references 30 screenshots.
  */
-
 $labMeta = [
     1 => ['Звіт з лабораторної роботи №1', 'Керування версіями та налаштування CI/CD-пайплайну для PHP-проєкту'],
     2 => ['Звіт з лабораторної роботи №2', 'Проєктування веб-системи: аналіз предметної галузі, Use Case та UML-діаграми'],
@@ -72,7 +71,7 @@ function replaceLineContaining(string $md, string $needle, array $imageLines): s
 /* ------------------------------------------------------------ lab 4 */
 
 $md = file_get_contents('D:/PhPLabs/lab4/REPORT.md');
-$md = titlePage($labMeta[4][0], $labMeta[4][1], 4) . $md;
+$md = titlePage($labMeta[4][0], $labMeta[4][1], 4).$md;
 
 // §4.1 Моделі домену: реальні скріншоти коду моделей
 $md = insertAfterLine($md, 'app/Models/Customer.php', [
@@ -132,7 +131,7 @@ echo "lab4 enriched\n";
 /* ------------------------------------------------------------ lab 5 */
 
 $md = file_get_contents('D:/PhPLabs/lab5/REPORT.md');
-$md = titlePage($labMeta[5][0], $labMeta[5][1], 5) . $md;
+$md = titlePage($labMeta[5][0], $labMeta[5][1], 5).$md;
 
 // прибираємо чеклист «Місця для скріншотів» — скріншоти тепер вставлені в тексті
 $lines = explode("\n", $md);
@@ -201,7 +200,7 @@ echo "lab5 enriched\n";
 /* ------------------------------------------------------------ lab 6 */
 
 $md = file_get_contents('D:/PhPLabs/lab6/REPORT.md');
-$md = titlePage($labMeta[6][0], $labMeta[6][1], 6) . $md;
+$md = titlePage($labMeta[6][0], $labMeta[6][1], 6).$md;
 file_put_contents('D:/PhPLabs/lab6/_captures/REPORT6-WORD.md', $md);
 echo "lab6 enriched\n";
 
@@ -212,7 +211,7 @@ if (! is_dir('D:/PhPLabs/lab7/_captures')) {
     mkdir('D:/PhPLabs/lab7/_captures', 0777, true);
 }
 $md = file_get_contents('D:/PhPLabs/lab7/REPORT.md');
-$md = titlePage($labMeta[7][0], $labMeta[7][1], 7) . $md;
+$md = titlePage($labMeta[7][0], $labMeta[7][1], 7).$md;
 file_put_contents('D:/PhPLabs/lab7/_captures/REPORT7-WORD.md', $md);
 echo "lab7 enriched\n";
 
@@ -223,7 +222,7 @@ if (! is_dir('D:/PhPLabs/lab8/_captures')) {
     mkdir('D:/PhPLabs/lab8/_captures', 0777, true);
 }
 $md = file_get_contents('D:/PhPLabs/lab8/REPORT.md');
-$md = titlePage($labMeta[8][0], $labMeta[8][1], 8) . $md;
+$md = titlePage($labMeta[8][0], $labMeta[8][1], 8).$md;
 file_put_contents('D:/PhPLabs/lab8/_captures/REPORT8-WORD.md', $md);
 echo "lab8 enriched\n";
 
@@ -251,7 +250,7 @@ $md = insertAfterLine($md, '**Скріншот 6.**', [
     '![Закрита Issue #3 з історією активності](screenshots/06-issue-closed.png)',
 ]);
 
-$md = titlePage($labMeta[1][0], $labMeta[1][1], 1) . $md;
+$md = titlePage($labMeta[1][0], $labMeta[1][1], 1).$md;
 file_put_contents('D:/PhPLabs/lab1/_captures/REPORT1-WORD.md', $md);
 echo "lab1 enriched\n";
 
@@ -286,7 +285,7 @@ $md = insertAfterLine($md, '`08` — preview `architecture.md`', [
     '![Рендер architecture.md з вбудованою UC-діаграмою](screenshots/08-architecture-render.png)',
 ]);
 
-$md = titlePage($labMeta[2][0], $labMeta[2][1], 2) . $md;
+$md = titlePage($labMeta[2][0], $labMeta[2][1], 2).$md;
 file_put_contents('D:/PhPLabs/lab2/_captures/REPORT2-WORD.md', $md);
 echo "lab2 enriched\n";
 
@@ -328,6 +327,6 @@ $md = insertAfterLine($md, '**ВСТАВИТИ СКРІН:** CI PR', [
     '![Issue #14 закрита, Kanban Done](screenshots/09-issue-kanban.png)',
 ]);
 
-$md = titlePage($labMeta[3][0], $labMeta[3][1], 3) . $md;
+$md = titlePage($labMeta[3][0], $labMeta[3][1], 3).$md;
 file_put_contents('D:/PhPLabs/lab3/_captures/REPORT3-WORD.md', $md);
 echo "lab3 enriched\n";

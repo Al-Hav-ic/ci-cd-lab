@@ -6,11 +6,10 @@ declare(strict_types=1);
  * Frame all lab 9 page screenshots in a Windows Chrome window.
  * Raw captures live in _captures/raw and are never overwritten.
  */
-
 $root = dirname(__DIR__);
-$raw = $root . '/lab9/_captures/raw/';
-$out = $root . '/lab9/screenshots/';
-$framer = __DIR__ . '/frame-browser-shot.php';
+$raw = $root.'/lab9/_captures/raw/';
+$out = $root.'/lab9/screenshots/';
+$framer = __DIR__.'/frame-browser-shot.php';
 
 $shots = [
     '09-web-home.png' => ['Головна — Супермаркет', 'http://127.0.0.1:8000/'],
@@ -30,16 +29,17 @@ $shots = [
 ];
 
 foreach ($shots as $name => [$title, $url]) {
-    $in = $raw . $name;
-    if (!is_file($in)) {
+    $in = $raw.$name;
+    if (! is_file($in)) {
         fwrite(STDERR, "missing raw shot: {$in}\n");
+
         continue;
     }
-    $cmd = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($framer)
-        . ' ' . escapeshellarg($in)
-        . ' ' . escapeshellarg($out . $name)
-        . ' ' . escapeshellarg($title)
-        . ' ' . escapeshellarg($url);
+    $cmd = escapeshellarg(PHP_BINARY).' '.escapeshellarg($framer)
+        .' '.escapeshellarg($in)
+        .' '.escapeshellarg($out.$name)
+        .' '.escapeshellarg($title)
+        .' '.escapeshellarg($url);
     passthru($cmd, $rc);
     if ($rc !== 0) {
         fwrite(STDERR, "framer failed for {$name} (rc={$rc})\n");

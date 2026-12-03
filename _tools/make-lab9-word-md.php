@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__);
-$report = (string) file_get_contents($root . '/lab9/REPORT.md');
+$report = (string) file_get_contents($root.'/lab9/REPORT.md');
 
-$title = <<<MD
+$title = <<<'MD'
 # Звіт до лабораторної роботи №9
 
 МІНІСТЕРСТВО ОСВІТИ І НАУКИ УКРАЇНИ
@@ -35,5 +35,5 @@ $title = <<<MD
 2026
 MD;
 
-file_put_contents($root . '/lab9/_captures/REPORT9-WORD.md', $title . "\n\n<!-- pagebreak -->\n\n" . $report);
+file_put_contents($root.'/lab9/_captures/REPORT9-WORD.md', $title."\n\n<!-- pagebreak -->\n\n".$report);
 echo "written\n";

@@ -11,7 +11,6 @@ declare(strict_types=1);
  *
  * Style reuses the CSS of theory-lab1.html.
  */
-
 $root = dirname(__DIR__);
 $repo = $root.'/ci-cd-lab';
 $styleFile = $root.'/theory-lab1.html';

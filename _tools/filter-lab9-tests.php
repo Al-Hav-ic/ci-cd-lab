@@ -19,6 +19,7 @@ foreach ($lines as $line) {
     if (preg_match('/PASS\s+Tests\\\\[^\\\\]+\\\\(.+)$/', $line, $m)) {
         $current = trim($m[1]);
         $result[] = $line;
+
         continue;
     }
     if (preg_match('/Tests:\s+\d+ passed/', $line) || preg_match('/Duration:/', $line)) {
@@ -26,10 +27,12 @@ foreach ($lines as $line) {
             $result[] = '';
         }
         $result[] = $line;
+
         continue;
     }
     if (preg_match('/^\s+✓\s/', $line) && in_array($current, $keepClasses, true)) {
         $result[] = $line;
+
         continue;
     }
     if (trim($line) === '' && $result !== [] && end($result) !== '' && $result !== ['$ php artisan test', '']) {
@@ -45,5 +48,5 @@ foreach ($result as $line) {
     }
     $clean[] = $line;
 }
-file_put_contents($out, implode("\n", $clean) . "\n");
-echo implode("\n", $clean) . "\n";
+file_put_contents($out, implode("\n", $clean)."\n");
+echo implode("\n", $clean)."\n";

@@ -7,7 +7,6 @@ declare(strict_types=1);
  *
  * Usage: php build-report-html.php 6
  */
-
 $root = dirname(__DIR__);
 $lab = isset($argv[1]) ? (int) $argv[1] : 6;
 $mdFile = $root.'/lab'.$lab.'/REPORT.md';
@@ -29,10 +28,12 @@ $bodyStart = 0;
 foreach ($lines as $i => $line) {
     if (preg_match('/^#\s+(.+)$/', $line, $m)) {
         $title = trim($m[1]);
+
         continue;
     }
     if (preg_match('/^\*\*(.+?):\*\*\s*(.+)$/u', $line, $m)) {
         $meta[trim($m[1])] = trim($m[2]);
+
         continue;
     }
     if (trim($line) === '---') {
@@ -260,7 +261,7 @@ function inlineMd(string $text): string
 }
 
 /**
- * @param list<string> $lines
+ * @param  list<string>  $lines
  */
 function convertBlocks(array $lines): string
 {
@@ -403,7 +404,7 @@ function convertBlocks(array $lines): string
 }
 
 /**
- * @param list<list<string>> $rows
+ * @param  list<list<string>>  $rows
  */
 function renderTable(array $rows): string
 {

@@ -6,7 +6,6 @@ declare(strict_types=1);
  * Build theory-labN.html from labN/THEORY.md (labs 2–7).
  * Lab 1: copies theory-lab1.html from workspace root.
  */
-
 $root = dirname(__DIR__);
 $repo = $root.'/ci-cd-lab';
 $styleFile = $root.'/theory-lab1.html';
@@ -272,7 +271,7 @@ function githubSlug(string $numPart, string $title): string
 }
 
 /**
- * @param list<string> $lines
+ * @param  list<string>  $lines
  */
 function convertLines(array $lines): string
 {
@@ -406,7 +405,7 @@ function renderProseLine(string $line): string
 }
 
 /**
- * @param list<list<string>> $rows
+ * @param  list<list<string>>  $rows
  */
 function renderTable(array $rows): string
 {
