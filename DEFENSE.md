@@ -23,6 +23,8 @@
 | Sentry: реальний DSN у локальному `.env` і подія в панелі Issues | ⚠️ потрібен твій DSN з sentry.io |
 | Issue на GitHub, Kanban «In Progress → Done» | ⚠️ вручну на GitHub |
 | PR у `main`, зелений CI, merge | ⚠️ гілка ще не злита (старий PR #26 закрито без merge) |
+| UI: мобільний навбар, футер, головна, адаптивний каталог | ✅ коміт `12b962e` |
+| Гайд «що → де → як відкрити» під вимоги захисту | ✅ розділ 9 |
 | Скріни для звіту | ⚠️ зняти за цим гайдом (розділ 4) |
 | Масштабування: `Product`, `Category`, `Discount`, `Review`, `Order` (FormRequest + Service + тонкі контролери Web і API) | ✅ |
 | Customer, Cart — не входили в обраний обсяг | ⚠️ лишились на схемі ЛР 5–7 (можна пояснити як обмеження) |
@@ -74,6 +76,8 @@ Get-NetTCPConnection -LocalPort 8000 -State Listen | ForEach-Object { Stop-Proce
 ```
 
 Інакше браузер і Swagger працюватимуть зі **старим** кодом.
+
+Якщо порт 8000 не звільняється, запусти на іншому порту: `php artisan serve --port=8001`. Тоді **всюди** в цьому гайді заміни `8000` на `8001` (URL, Swagger, PowerShell-скрипти).
 
 ### Черга (необов'язково, другий термінал)
 
@@ -149,6 +153,14 @@ php artisan queue:work
 Відкрий `docs\use-case-diagram.png` і `docs\class-diagram.png` (або `docs\architecture.md` на GitHub).
 Скажи: клас `Product` з UML → модель `app/Models/Product.php` → таблиця `products` (міграція `2026_11_06_000003_create_products_table.php`); зв'язок 1:M `Category → Product` реалізовано через `category_id`.
 
+Показ схеми БД у термінал (те саме, що на діаграмі класів):
+
+```powershell
+D:\PhPLabs\_tools\php\php.exe artisan db:table products
+```
+
+Команда показує колонки, індекси і зовнішні ключі. Поясни `user_id` (міграція `2026_11_16_170100_add_user_id_to_products_table.php`) — власник товару для Policy з розд. 4.1.
+
 ---
 
 ## 4. Живе демо: що відкрити, куди вводити, що натискати
@@ -167,7 +179,7 @@ php artisan queue:work
    - Опис: будь-який текст (необов'язково)
    → **Зберегти**. Зверху з'явиться повідомлення «Товар успішно створено!», а товар — у таблиці `/shop`.
 5. **Валідація:** спробуй зберегти з порожньою назвою або з уже існуючим SKU → червоні повідомлення під полями (FormRequest, 422 у вигляді помилок форми).
-6. **Редагування власного:** у таблиці `/shop` натисни **Редагувати** біля свого товару (ID 1–4) → зміни ціну → **Зберегти**.
+6. **Редагування власного:** у таблиці `/shop` натисни **Редаг.** біля свого товару (ID 1–4) → зміни ціну → **Зберегти**. Кнопка **Видалити** видна лише власнику товару (Policy `delete`).
 7. **403 для чужого:** вийди (кнопка Logout), увійди як `neighbour@lab.test` / `password123`, і в адресному рядку відкрий `http://127.0.0.1:8000/shop/1/edit` → сторінка **403 Forbidden** (товар ID 1 належить `owner`).
    Це і є Policy: `ProductPolicy::update()` перевіряє `user_id`.
 
@@ -224,10 +236,10 @@ php artisan test
 Якість коду (як у CI):
 
 ```powershell
-./vendor/bin/pint --test
+D:\PhPLabs\_tools\php\php.exe vendor\bin\pint --test
 ```
 
-Очікуємо `{"tool":"pint","result":"passed"}`.
+Очікуємо `PASS` і код виходу 0 (`$LASTEXITCODE` = 0).
 
 ### 4.4 Кеш маршрутів `route:cache`
 
@@ -322,7 +334,7 @@ php artisan route:clear
 ## 8. Перед здачею (чеклист)
 
 - [ ] `php artisan test` → 48 passed
-- [ ] `./vendor/bin/pint --test` → passed
+- [ ] `D:\PhPLabs\_tools\php\php.exe vendor\bin\pint --test` → PASS
 - [ ] `php artisan route:cache` → успішно, потім `php artisan route:clear`
 - [ ] `.env` з реальним DSN **не закомічено** (перевір `git status`)
 - [ ] `.env.example` містить `SENTRY_LARAVEL_DSN=` (порожній)
@@ -331,3 +343,53 @@ php artisan route:clear
 - [ ] Гілка злита в `main` через PR, CI зелений
 - [ ] Issue закрито на Kanban-дошці
 - [ ] Скріни: `php artisan test`, `route:cache`, `sentry:test`, Sentry Issues, Swagger (201/403), `/shop`, GitHub Actions, PR
+
+---
+
+## 9. Шпаргалка: що відкрити, де це лежить і як показати
+
+Розділ відповідає вимогам «Представлення результатів та захисту роботи» (ЛР 9). Порядок рядків збігається з порядком показу на захисті.
+
+### 9.1 Вимога → артефакт → де відкрити
+
+| # | Вимога захисту | Що показати | Де (шлях / URL / команда) | Розділ гайда |
+|---|---|---|---|---|
+| 1 | UML прецедентів | діаграма прецедентів | `docs\use-case-diagram.png` (джерело: `docs\use-case-diagram.puml`) | 3 |
+| 2 | UML класів | діаграма класів | `docs\class-diagram.png` (джерело: `docs\class-diagram.puml`) | 3 |
+| 3 | UML → структура БД | схема таблиці `products` | `php artisan db:table products` (термінал) | 3 |
+| 4 | UML → модель Eloquent | зв'язок `category()` | `app\Models\Product.php` (IDE, `Ctrl+P` → `Product.php`) | 3 |
+| 5 | Структура `app/` за PSR-4 | дерево папок | IDE → `app\`: `Services`, `Http\Requests\Product`, `Http\Controllers\Web`, `Http\Controllers\Api\V1`, `Policies`, `Jobs` | 3 |
+| 6 | Тонкий контролер, товстий сервіс | `store()` у Web і API та `createProduct()` | `app\Http\Controllers\Web\ProductController.php`, `app\Http\Controllers\Api\V1\ProductApiController.php`, `app\Services\ProductService.php` | 3 |
+| 7 | `DB::transaction()` і `Job::dispatch()` | транзакція, потім черга після коміту | `app\Services\ProductService.php`, рядки з `DB::transaction` і `SendProductCreatedNotificationJob::dispatch` (IDE: `Ctrl+F`) | 3 |
+| 8 | `route:cache`, без closures | маршрути-контролери | `routes\web.php`, `routes\api.php` + термінал `php artisan route:cache` | 4.4 |
+| 9 | Web CRUD зі зв'язками, валідація, Policy | форми і 403 | браузер: `http://127.0.0.1:8000/shop`, `/shop/create`, `/shop/1/edit` | 4.1 |
+| 10 | REST API з Sanctum через той самий сервіс | Swagger UI з токеном | браузер: `http://127.0.0.1:8000/api/documentation` | 4.2 |
+| 11 | `php artisan test` | 48 passed | термінал: `php artisan test` | 4.3 |
+| 12 | Unit vs Feature, `Queue::fake()` | два тести поруч | `tests\Unit\ProductServiceTest.php`, `tests\Feature\ProductCrudRefactoringTest.php` (IDE) | 4.3 |
+| 13 | Sentry: stack trace, запит, користувач | подія-виняток | браузер: `https://sentry.io` → проєкт → **Issues** | 4.5 |
+
+### 9.2 Що відкрити заздалегідь (за 15 хвилин)
+
+1. **Термінал 1:** `php artisan serve`, залишити запущеним (розд. 1).
+2. **Термінал 2:** `php artisan queue:work` (щоб показати `DONE` після створення товару).
+3. **IDE:** папка `D:\PhPLabs\ci-cd-lab`. Відкрити вкладками файли з таблиці розд. 3 у порядку `#1–9` (від `StoreProductRequest.php` до `bootstrap/app.php`).
+4. **Браузер** (звичайне вікно, не інкогніто), вкладки:
+   - `http://127.0.0.1:8000/login`, увійти як `owner@lab.test`;
+   - `http://127.0.0.1:8000/shop`;
+   - `http://127.0.0.1:8000/api/documentation`;
+   - `https://sentry.io` → **Issues** (подія вже має бути там після `sentry:test`, розд. 4.5);
+   - GitHub → **Pull requests** і **Actions** (для слайду про CI).
+5. **Провідник:** `D:\PhPLabs\ci-cd-lab\docs\` (два PNG-файли).
+6. **Напередодні:** `php artisan sentry:test` → переконатися, що подія з'явилася в Sentry Issues.
+
+### 9.3 Якщо щось пішло не так під час захисту
+
+| Симптом | Причина | Що зробити |
+|---|---|---|
+| `php` не розпізнається | немає в PATH | повний шлях `D:\PhPLabs\_tools\php\php.exe` |
+| `Address already in use` | порт 8000 зайнятий | звільнити порт (розд. 1) або `php artisan serve --port=8001` |
+| Swagger: 401 на `POST /products` | не натиснуто **Authorize** або токен із `Bearer` | вставити лише токен у `bearerAuth` |
+| Web: `/debug/sentry-test` відкриває `/login` | маршрут захищений `auth` | увійти і повторити |
+| Після `route:cache` зміни маршрутів не працюють | стара кеш-версія | `php artisan route:clear` |
+| У Sentry порожньо | порожній DSN або старий кеш конфігурації | перевірити `.env`, `php artisan config:clear`, `php artisan sentry:test` |
+| Зміни в CSS/Blade не видно | кеш браузера або views | `Ctrl+F5`; `php artisan view:clear` |
