@@ -140,7 +140,8 @@ footer{max-width:1180px;margin:0 auto;padding:0 22px 60px;color:#444;font-size:1
       <h2><span class="num">01</span>Проблема «товстих» контролерів та патерн Service Layer</h2>
       <p>Після реалізації вебінтерфейсу (лаб. роб. 7) та REST API (лаб. роб. 8) виникає типова архітектурна проблема: два різних контролери — <code>ProductController</code> для Blade та <code>ProductApiController</code> для JSON — виконують однакові операції: валідацію даних, створення запису, синхронізацію зв’язків «багато-до-багатьох» (<code>sync()</code>) та роботу з транзакціями. Це порушує принцип DRY (Don’t Repeat Yourself) та SRP.</p>
       <div class="callout note"><b>Значення для лабораторної роботи №9</b>Стандарт Laravel: «тонкий контролер — товстий сервіс». Контролер (Transport Layer) приймає HTTP-запит, перевіряє права (<code>$this-&gt;authorize()</code>), викликає сервіс і повертає відповідь (view/redirect/JsonResource); сервісний шар ізольований від HTTP-контексту.</div>
-      <h3>Що рефакторили на прикладі сутності Product</h3>
+      <h3>Що рефакторили: приклад Product, масштабовано на Category, Discount, Review, Order</h3>
+      <p class="small">Детально показано на <code>Product</code> (як у методичці). Ті самі кроки (FormRequest → Service → тонкий контролер) застосовано до <code>Category</code>, <code>Discount</code>, <code>Review</code> і <code>Order</code>. Зокрема, <code>OrderService</code> усунув дубль <code>recalculateTotals()</code>, а <code>ReviewService</code> закрив обхід модерації через API.</p>
       <div class="flow">
         <div class="flow-row">
           <div class="node"><b>Route</b>api/web resource або apiResource</div>

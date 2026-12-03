@@ -4,16 +4,21 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Order\StoreOrderRequest;
+use App\Http\Requests\Order\SyncOrderDiscountsRequest;
+use App\Http\Requests\Order\UpdateOrderStatusRequest;
 use App\Models\Order;
-use App\Models\OrderItem;
-use App\Models\Product;
+use App\Services\OrderService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
+/**
+ * JSON-API замовлень (лаб. 5–6), тонкий контролер (лаб. 9): логіка — в OrderService,
+ * та сама, що й у Web-контролері. Дубля recalculateTotals більше немає.
+ */
 class OrderController extends Controller
 {
+    public function __construct(private readonly OrderService $orders) {}
+
     /**
      * Список замовлень із жадібним завантаженням усіх зв'язків.
      */
@@ -50,48 +55,9 @@ class OrderController extends Controller
         ], 200);
     }
 
-    /**
-     * Створення замовлення з позиціями та синхронізацією знижок (M:M).
-     */
-    public function store(Request $request): JsonResponse
+    public function store(StoreOrderRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'customer_id' => ['required', 'integer', 'exists:customers,id'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
-            'items.*.quantity' => ['required', 'integer', 'min:1'],
-            'discount_ids' => ['nullable', 'array'],
-            'discount_ids.*' => ['integer', 'exists:discounts,id'],
-            'delivery_address' => ['nullable', 'string', 'max:255'],
-        ]);
-
-        $order = DB::transaction(function () use ($validated): Order {
-            $order = Order::create([
-                'number' => 'ORD-'.now()->format('Ymd').'-'.Str::upper(Str::random(6)),
-                'customer_id' => $validated['customer_id'],
-                'status' => 'pending',
-                'delivery_address' => $validated['delivery_address'] ?? null,
-            ]);
-
-            foreach ($validated['items'] as $row) {
-                $product = Product::findOrFail((int) $row['product_id']);
-
-                OrderItem::create([
-                    'order_id' => $order->id,
-                    'product_id' => $product->id,
-                    'product_name' => $product->name,
-                    'quantity' => $row['quantity'],
-                    'unit_price' => $product->price,
-                ]);
-            }
-
-            $order->discounts()->sync($validated['discount_ids'] ?? []);
-            $this->recalculateTotals($order);
-
-            return $order;
-        });
-
-        $order->load(['customer.user:id,name,email', 'items', 'payment', 'discounts']);
+        $order = $this->orders->create($request->validated());
 
         return response()->json([
             'status' => 'created',
@@ -102,16 +68,9 @@ class OrderController extends Controller
     /**
      * Синхронізація зв'язку M:M: залишає лише передані знижки.
      */
-    public function syncDiscounts(Request $request, Order $order): JsonResponse
+    public function syncDiscounts(SyncOrderDiscountsRequest $request, Order $order): JsonResponse
     {
-        $validated = $request->validate([
-            'discount_ids' => ['present', 'array'],
-            'discount_ids.*' => ['integer', 'exists:discounts,id'],
-        ]);
-
-        $order->discounts()->sync($validated['discount_ids']);
-        $this->recalculateTotals($order);
-        $order->load(['items', 'discounts:id,code,percent']);
+        $order = $this->orders->syncDiscounts($order, $request->validated()['discount_ids']);
 
         return response()->json([
             'status' => 'synced',
@@ -119,34 +78,13 @@ class OrderController extends Controller
         ], 200);
     }
 
-    public function updateStatus(Request $request, Order $order): JsonResponse
+    public function updateStatus(UpdateOrderStatusRequest $request, Order $order): JsonResponse
     {
-        $validated = $request->validate([
-            'status' => ['required', 'in:pending,paid,shipped,completed,cancelled'],
-        ]);
-
-        $order->update($validated);
+        $order = $this->orders->updateStatus($order, $request->validated()['status']);
 
         return response()->json([
             'status' => 'updated',
             'data' => $order,
         ], 200);
-    }
-
-    private function recalculateTotals(Order $order): void
-    {
-        $order->loadMissing('items', 'discounts');
-
-        $subtotal = $order->items->sum(
-            static fn (OrderItem $item): float => $item->quantity * $item->unit_price,
-        );
-
-        $percent = min(100.0, (float) $order->discounts->sum('percent'));
-        $discountAmount = round($subtotal * $percent / 100, 2);
-
-        $order->update([
-            'total_amount' => round($subtotal - $discountAmount, 2),
-            'discount_amount' => $discountAmount,
-        ]);
     }
 }

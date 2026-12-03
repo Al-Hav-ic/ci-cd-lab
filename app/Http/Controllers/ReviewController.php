@@ -4,12 +4,22 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Review\StoreReviewRequest;
 use App\Models\Review;
+use App\Services\ReviewService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/**
+ * JSON-API відгуків (лаб. 5–6), тонкий контролер (лаб. 9).
+ *
+ * Раніше клієнт міг передати is_approved=true і обійти модерацію. Тепер створення
+ * завжди «на модерації» (ReviewService::create) — той самий захист, що й у Web.
+ */
 class ReviewController extends Controller
 {
+    public function __construct(private readonly ReviewService $reviews) {}
+
     public function index(Request $request): JsonResponse
     {
         $reviews = Review::query()
@@ -34,17 +44,9 @@ class ReviewController extends Controller
         ], 200);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreReviewRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'product_id' => ['required', 'integer', 'exists:products,id'],
-            'customer_id' => ['required', 'integer', 'exists:customers,id'],
-            'rating' => ['required', 'integer', 'between:1,5'],
-            'text' => ['nullable', 'string', 'max:2000'],
-            'is_approved' => ['nullable', 'boolean'],
-        ]);
-
-        $review = Review::create($validated);
+        $review = $this->reviews->create($request->validated());
         $review->load('customer.user:id,name', 'product:id,name');
 
         return response()->json([

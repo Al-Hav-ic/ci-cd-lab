@@ -4,12 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Category\StoreCategoryRequest;
 use App\Models\Category;
+use App\Services\CategoryService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
+/**
+ * JSON-API категорій (лаб. 5–6), тонкий контролер (лаб. 9).
+ */
 class CategoryController extends Controller
 {
+    public function __construct(private readonly CategoryService $categories) {}
+
     public function index(): JsonResponse
     {
         $categories = Category::query()
@@ -38,18 +44,9 @@ class CategoryController extends Controller
         ], 200);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreCategoryRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'min:2', 'max:255', 'unique:categories,name'],
-            'slug' => ['required', 'string', 'max:255', 'unique:categories,slug'],
-            'description' => ['nullable', 'string'],
-            'parent_id' => ['nullable', 'integer', 'exists:categories,id'],
-            'is_active' => ['nullable', 'boolean'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
-        ]);
-
-        $category = Category::create($validated);
+        $category = $this->categories->create($request->validated());
 
         return response()->json([
             'status' => 'created',

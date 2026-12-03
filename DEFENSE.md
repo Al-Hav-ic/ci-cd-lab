@@ -17,14 +17,15 @@
 | Маршрути без closures, `apiResource`, Route Model Binding, `route:cache` працює | ✅ |
 | Unit-тест `tests/Unit/ProductServiceTest.php` | ✅ |
 | Feature-тест `tests/Feature/ProductCrudRefactoringTest.php` (`Queue::fake()`, Web = API) | ✅ |
-| `php artisan test` (повний набір, регресія лаб. 5–8) | ✅ 45 passed |
+| `php artisan test` (повний набір, регресія лаб. 5–8) | ✅ 48 passed |
 | Pint (`./vendor/bin/pint --test`) | ✅ passed |
 | Sentry: пакет, `bootstrap/app.php` → `Integration::handles()`, `config/sentry.php`, `.env.example` з порожнім DSN, CI з `SENTRY_LARAVEL_DSN: ""` | ✅ код готовий |
 | Sentry: реальний DSN у локальному `.env` і подія в панелі Issues | ⚠️ потрібен твій DSN з sentry.io |
 | Issue на GitHub, Kanban «In Progress → Done» | ⚠️ вручну на GitHub |
 | PR у `main`, зелений CI, merge | ⚠️ гілка ще не злита (старий PR #26 закрито без merge) |
 | Скріни для звіту | ⚠️ зняти за цим гайдом (розділ 4) |
-| «Масштабування на всі сутності» (Category, Order, Review…) | ❗ зроблено для `Product`; інші сутності лишились на схемі ЛР 7–8 |
+| Масштабування: `Product`, `Category`, `Discount`, `Review`, `Order` (FormRequest + Service + тонкі контролери Web і API) | ✅ |
+| Customer, Cart — не входили в обраний обсяг | ⚠️ лишились на схемі ЛР 5–7 (можна пояснити як обмеження) |
 
 ---
 
@@ -139,6 +140,9 @@ php artisan queue:work
 - **PSR-4:** `App\Services\ProductService` ↔ `app/Services/ProductService.php`. Namespace має збігатися з папкою, інакше `Class not found`.
 - **`DB::transaction()`:** створення атомарне (або все, або нічого). Задача в чергу ставиться після коміту, щоб воркер не прочитав незбережений товар.
 - **`route:cache`:** обробники — контролери, а не closures. Так кеш маршрутів стабільний (див. розд. 5).
+- **Один `recalculateTotals` замість двох:** до рефакторингу Web і API рахували підсумок замовлення по-різному (лише Web враховував знижку на позицію). Тепер `OrderService` — єдине джерело істини.
+- **Модерація відгуків у сервісі:** `ReviewService::create()` завжди ставить `is_approved = false`. До рефакторингу legacy API дозволяв клієнту передати `is_approved=true` і обійти модерацію. Тест: `ServiceLayerRefactoringTest::test_api_review_cannot_be_approved_by_client`.
+- **Унікальність відгуку у FormRequest:** пара (товар, покупець) перевіряється правилом `Rule::unique`, а не через `ValidationException` у контролері.
 
 ### UML (ЛР 2 ↔ реалізація)
 
@@ -210,11 +214,12 @@ Invoke-RestMethod -Method Get -Uri "$base/user" -Headers $h
 php artisan test
 ```
 
-Очікуваний результат: **Tests: 45 passed**. Прокоментуй:
+Очікуваний результат: **Tests: 48 passed**. Прокоментуй:
 - **Unit** (`tests/Unit/ProductServiceTest.php`): `new ProductService()` без БД і HTTP, мілісекунди. Перевіряє `calculateDiscountedPrice()` і межі 0 / 100 / від'ємне значення.
 - **Feature** (`tests/Feature/ProductCrudRefactoringTest.php`): повний конвеєр маршрут → FormRequest → Policy → сервіс → БД. Повільніше, але ловить інтеграцію.
 - **`Queue::fake()`:** черга підмінюється, задача **не виконується**, а лише фіксується: `Queue::assertPushed(SendProductCreatedNotificationJob::class)`. Брокер не потрібен.
 - Тест `test_invalid_payload_neither_creates_product_nor_dispatches_job` доводить: при 422 ні запису, ні задачі.
+- `ServiceLayerRefactoringTest` (регресія на інші сутності): замовлення з однаковою сумою 180 грн через Web і API (знижка 10 %), відгук неможливо схвалити через API, категорію з товарами не видалити.
 
 Якість коду (як у CI):
 
@@ -274,7 +279,9 @@ php artisan route:clear
 
 ## 6. Відомі обмеження (чесно сказати на захисті)
 
-- Рефакторинг виконано для сутності **Product** (як у прикладі методички). Для інших сутностей (Category, Order, Review, Discount, Customer) лишилась схема ЛР 7–8 (окремі контролери без окремих FormRequest/Service).
+- Рефакторинг (FormRequest + Service + тонкі контролери) виконано для **Product, Category, Discount, Review, Order**. **Customer** і **Cart** лишились на схемі ЛР 5–7.
+- Legacy JSON-API лаб. 5–6 (`/categories`, `/orders`, `/reviews`, `/discounts`, `/carts`) залишено без переїзду в `/api/v1`, щоб не ламати URL і тести попередніх лаб. Контролери при цьому тонкі і використовують ті самі сервіси, що й Web.
+- Валідація ідентична для Web і API, але спрощено: `/orders` тепер має ті самі правила, що й веб (до 99 одиниць, без повторів товару).
 - Sentry вимагає реального DSN з твого облікового запису sentry.io; без нього `sentry:test` не відправить подію.
 - `calculateDiscountedPrice()` покритий Unit-тестами, але поки не використовується в інтерфейсі (чиста бізнес-метрика для демонстрації).
 - Лаб. 5 (`App\Http\Controllers\ProductController`, `/products`) лишилась як legacy-демо і не переведена на сервіс.
@@ -290,7 +297,23 @@ php artisan route:clear
 | `ProductService` (новий) | — | 61 |
 | Дублювання створення/оновлення між Web і API | так (2 копії логіки) | ні (1 сервіс) |
 | Closures у `routes/*.php` (обробники) | 3 | 0 |
-| Тести (`php artisan test`) | 37 | 45 |
+| Тести (`php artisan test`) | 37 | 48 |
+
+Контролери чотирьох сутностей (Web + legacy API, непорожні рядки):
+
+| Контролер | До (`main`) | Після |
+|---|---|---|
+| `Web\CategoryController` | 73 | 71 |
+| `Web\DiscountController` | 72 | 62 |
+| `Web\ReviewController` | 109 | 66 |
+| `Web\OrderController` | 145 | 74 |
+| `CategoryController` (API) | 49 | 46 |
+| `DiscountController` (API) | 36 | 33 |
+| `ReviewController` (API) | 47 | 49 |
+| `OrderController` (API) | 127 | 76 |
+| **Разом** | **658** | **477 (−27 %)** |
+
+Нові сервіси: `CategoryService`, `DiscountService`, `ReviewService`, `OrderService` — разом 223 рядки. Запити (`app/Http/Requests/`, усі сутності) — 381 рядок.
 
 Примітка для звіту: сумарний обсяг коду трохи зріс (з'явились сервіс, DTO, FormRequest). Цінність не в «меншій кількості рядків», а в тому, що логіка лежить в одному місці й покрита тестами.
 
@@ -298,7 +321,7 @@ php artisan route:clear
 
 ## 8. Перед здачею (чеклист)
 
-- [ ] `php artisan test` → 45 passed
+- [ ] `php artisan test` → 48 passed
 - [ ] `./vendor/bin/pint --test` → passed
 - [ ] `php artisan route:cache` → успішно, потім `php artisan route:clear`
 - [ ] `.env` з реальним DSN **не закомічено** (перевір `git status`)
