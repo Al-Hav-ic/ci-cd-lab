@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
-use App\DTOs\ProductDTO;
+use App\DTO\ProductDTO;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreProductRequest;
-use App\Http\Requests\UpdateProductRequest;
+use App\Http\Requests\Product\StoreProductRequest;
+use App\Http\Requests\Product\UpdateProductRequest;
 use App\Models\Category;
 use App\Models\Product;
 use App\Services\ProductService;
@@ -15,10 +15,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 /**
- * Веб-CRUD головної сутності Product (лаб. 7).
+ * Веб-CRUD головної сутності Product (лаб. 7), тонкий контролер (лаб. 9).
  *
- * На відміну від API-контролера лаб. 5, методи повертають Blade-представлення:
- * index/show — сторінки каталогу, create/edit — HTML-форми з CSRF-захистом.
+ * Контролер лише: приймає запит, перевіряє Policy, викликає ProductService
+ * і повертає Blade-представлення або redirect. Бізнес-логіка — у сервісі.
  */
 class ProductController extends Controller
 {
@@ -26,13 +26,9 @@ class ProductController extends Controller
 
     public function index(): View
     {
-        // Жадібне завантаження зв'язку 1:M, реалізованого в лаб. 6.
-        $products = Product::query()
-            ->with(['category:id,name', 'reviews:id,product_id,rating,text'])
-            ->orderBy('id', 'desc')
-            ->paginate(10);
-
-        return view('shop.index', ['products' => $products]);
+        return view('shop.index', [
+            'products' => $this->productService->getPaginatedList(),
+        ]);
     }
 
     public function show(Product $product): View
@@ -44,16 +40,19 @@ class ProductController extends Controller
 
     public function create(): View
     {
-        $categories = Category::query()->orderBy('name')->get();
-
-        return view('shop.create', ['categories' => $categories]);
+        return view('shop.create', [
+            'categories' => Category::query()->orderBy('name')->get(),
+        ]);
     }
 
     public function store(StoreProductRequest $request): RedirectResponse
     {
-        $dto = ProductDTO::fromArray($request->validated());
+        $this->authorize('create', Product::class);
 
-        $this->productService->create($dto, auth()->id());
+        $this->productService->createProduct(
+            ProductDTO::fromArray($request->validated()),
+            $request->user()->id,
+        );
 
         return redirect()
             ->route('shop.index')
@@ -62,21 +61,22 @@ class ProductController extends Controller
 
     public function edit(Product $product): View
     {
-        // Політика: редагувати дозволено лише власнику запису (інакше — 403).
         $this->authorize('update', $product);
 
-        $categories = Category::query()->orderBy('name')->get();
-
-        return view('shop.edit', ['product' => $product, 'categories' => $categories]);
+        return view('shop.edit', [
+            'product' => $product,
+            'categories' => Category::query()->orderBy('name')->get(),
+        ]);
     }
 
     public function update(UpdateProductRequest $request, Product $product): RedirectResponse
     {
         $this->authorize('update', $product);
 
-        $dto = ProductDTO::fromArray($request->validated());
-
-        $this->productService->update($product, $dto);
+        $this->productService->updateProduct(
+            $product,
+            ProductDTO::fromArray($request->validated()),
+        );
 
         return redirect()
             ->route('shop.index')
@@ -87,7 +87,7 @@ class ProductController extends Controller
     {
         $this->authorize('delete', $product);
 
-        $product->delete();
+        $this->productService->deleteProduct($product);
 
         return redirect()
             ->route('shop.index')

@@ -1,52 +1,310 @@
-# Захист / Демо-гайд: Лабораторна робота №9 — Архітектурний рефакторинг, патерн чистого коду, тестування та моніторинг (Sentry)
+# Захист і демо: Лабораторна робота №9 — архітектурний рефакторинг, тести, Sentry
 
-> Примітка: PR #26 (лаб. 9) закрито без мерджу — зміни додаються напряму в гілку `feature/clean-architecture-sentry`.
+Гілка: `feature/clean-architecture-sentry` · Проєкт: `D:\PhPLabs\ci-cd-lab` · Захист: 5–7 хвилин (живе демо)
 
-## Загальна інформація для введення на захист
-- **Тема:** чиста архітектура Laravel, DRY/Service Layer, CRUD-маршрути, Unit/Feature тести, Sentry.
-- **Мета:** усунути дублювання бізнес-логіки Web/API, використати Service Layer, FormRequest, DB::transaction, Job, тестувати, моніторити (Sentry).
+---
 
-## Структура доповіді на захист (5–7 хв)
+## 0. Статус готовності (що перевірено, що ще лишилось)
 
-1. **Вступ (≈1 хв):** тема лаб. №9, мета, зв’язок із лаб. №2 (проєктування) — UML → реалізація.
-2. **Архітектурні рішення (≈2 хв):** проблема «товстих» контролерів → тонкий контролер + Service Layer; DRY/SRP; DTO; FormRequest; `DB::transaction()`; `SendProductCreatedNotificationJob`; PSR-4.
-3. **Відповідність проєктуванню (≈1 хв):** UML (лаб. 2) ↔ фактична структура `app/`.
-4. **Демо (≈2–3 хв):** CRUD Web, REST API + Swagger, тести, Sentry.
-5. **Висновок (≈30 хв):** як Clean Architecture змінила якість, DRY, maintainability.
+| Вимога ЛР №9 | Стан |
+|---|---|
+| FormRequest у `App\Http\Requests\Product\` (Store/Update) | ✅ |
+| `App\Services\ProductService`: `getPaginatedList`, `createProduct`, `updateProduct`, `deleteProduct`, `calculateDiscountedPrice` | ✅ |
+| `DB::transaction()` + `SendProductCreatedNotificationJob::dispatch()` після коміту | ✅ |
+| `App\DTO\ProductDTO` (readonly) | ✅ |
+| Контролери: `Controllers\Web\ProductController`, `Controllers\Api\V1\ProductApiController` | ✅ |
+| Тонкі контролери (Policy → Service), без логіки в контролері | ✅ |
+| Маршрути без closures, `apiResource`, Route Model Binding, `route:cache` працює | ✅ |
+| Unit-тест `tests/Unit/ProductServiceTest.php` | ✅ |
+| Feature-тест `tests/Feature/ProductCrudRefactoringTest.php` (`Queue::fake()`, Web = API) | ✅ |
+| `php artisan test` (повний набір, регресія лаб. 5–8) | ✅ 45 passed |
+| Pint (`./vendor/bin/pint --test`) | ✅ passed |
+| Sentry: пакет, `bootstrap/app.php` → `Integration::handles()`, `config/sentry.php`, `.env.example` з порожнім DSN, CI з `SENTRY_LARAVEL_DSN: ""` | ✅ код готовий |
+| Sentry: реальний DSN у локальному `.env` і подія в панелі Issues | ⚠️ потрібен твій DSN з sentry.io |
+| Issue на GitHub, Kanban «In Progress → Done» | ⚠️ вручну на GitHub |
+| PR у `main`, зелений CI, merge | ⚠️ гілка ще не злита (старий PR #26 закрито без merge) |
+| Скріни для звіту | ⚠️ зняти за цим гайдом (розділ 4) |
+| «Масштабування на всі сутності» (Category, Order, Review…) | ❗ зроблено для `Product`; інші сутності лишились на схемі ЛР 7–8 |
 
-## Demo-гайд: що запускати, куди заходити, що вводити
+---
 
-### Підготовка перед захистом / демо
-```bash
-composer install
-cp .env.example .env
-php artisan key:generate
-php artisan migrate:fresh --seed
-php artisan serve
-php artisan l5-swagger:generate   # зберігати storage/api-docs/api-docs.json
+## 1. Підготовка (за 15 хвилин до захисту)
+
+Усі команди вводяться в **PowerShell у папці проєкту**:
+
+```powershell
+cd D:\PhPLabs\ci-cd-lab
+git checkout feature/clean-architecture-sentry
 ```
 
-### Куди заходити (URL)
-- `http://127.0.0.1:8000/` — home (hero, картки).
-- `http://127.0.0.1:8000/shop` — каталог (таблиця товарів, «Додати новий запис»).
-- `http://127.0.0.1:8000/shop/create`, `/shop/{id}/edit` — форми.
-- `http://127.0.0.1:8000/login`, `/register` — автентифікація.
-- `http://127.0.0.1:8000/manage/*` — керування (категорії, покупці, знижки, замовлення, відгуки).
-- `http://127.0.0.1:8000/api/v1/products` — REST API.
-- `http://127.0.0.1:8000/api/documentation` — Swagger UI.
-- `http://127.0.0.1:8000/api/v1/categories`, `/discounts`, `/reviews` — каталог.
+> `php` не в PATH на цьому ПК. Скрізь, де написано `php`, можна використати повний шлях:
+> `D:\PhPLabs\_tools\php\php.exe` (наприклад, `D:\PhPLabs\_tools\php\php.exe artisan serve`).
 
-### Що вводити (демо-сценарії)
-1. **CRUD Web:** авторизовано (owner@lab.test / password123) → `/shop` → «Додати новий запис» → створити → з’явилось в таблиці; редагувати/видалити.
-2. **CRUD API:** `POST /api/v1/login` (Sanctum) → отримати Bearer → `POST /api/v1/products` (201) → `PUT/DELETE /api/v1/products/{id}` (403 для чужого).
-3. **Тести:** `php artisan test` (Unit `CalculatorTest`, Feature: CRUD, security, consistency) — підсумок: **green**.
-4. **Sentry:** `php artisan sentry:test` → Issues; тестовий виняток через сервіс у локальному середовищі (`app()->isLocal()`).
+```powershell
+composer install
+php artisan key:generate          # лише якщо APP_KEY порожній
+php artisan migrate:fresh --seed  # УВАГА: стирає дані в database.sqlite; створює демо-користувачів і товари
+php artisan l5-swagger:generate   # Swagger UI (зберігає storage/api-docs/api-docs.json)
+php artisan route:clear           # скидає кеш маршрутів після перевірки route:cache
+```
 
-### На чому акцентувати увагу (згідно з умовою)
-- **Engineering decisions:** яку проблему вирішує конкретний компонент (тонкий контролер, сервіс, транзакція, job, Sentry).
-- **Before/after:** «до» — дублювання логіки в Web+API контролерах; «після» — спільний Service + DTO + FormRequest + transaction.
-- **Where to go/show/what to insert:** IDE → `app/Services/ProductService.php` (`DB::transaction`, `SendProductCreatedNotificationJob`) → `app/Http/Controllers/*`; routes → `route:cache`; tests → `tests/Unit`, `tests/Feature`.
-- **Self-check:** питання з лаб. №9 + відповіді.
+### Налаштування `.env` для демо (локально, не комітити)
 
-## Висновок
-- Clean Architecture, DRY, Service Layer, тести, Sentry — які перемоги лаб. №9.
+```env
+APP_ENV=local
+SENTRY_LARAVEL_DSN=https://ВАШ_КЛЮЧ@oXXXX.ingest.us.sentry.io/YYYY
+SENTRY_TRACES_SAMPLE_RATE=1.0
+SENTRY_SEND_DEFAULT_PII=true
+```
+
+Після зміни `.env` виконай `php artisan config:clear`.
+
+### Запуск сервера (окремий термінал, тримаємо відкритим)
+
+```powershell
+cd D:\PhPLabs\ci-cd-lab
+php artisan serve
+```
+
+Сервер слухає **http://127.0.0.1:8000**. Якщо порт зайнятий (`Address already in use`) — знайди й зупини старий процес:
+
+```powershell
+Get-NetTCPConnection -LocalPort 8000 -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess }
+```
+
+Інакше браузер і Swagger працюватимуть зі **старим** кодом.
+
+### Черга (необов'язково, другий термінал)
+
+```powershell
+cd D:\PhPLabs\ci-cd-lab
+php artisan queue:work
+```
+
+Після створення товару задача `SendProductCreatedNotificationJob` потрапляє в таблицю `jobs`. `queue:work` показує, як воркер її виконує (`DONE`).
+
+### Заздалегідь відкрити (вкладки/вікна)
+
+1. **IDE** (VS Code / PhpStorm) з відкритою папкою `D:\PhPLabs\ci-cd-lab`.
+2. **Браузер**, вкладки:
+   - http://127.0.0.1:8000/shop — каталог (Web)
+   - http://127.0.0.1:8000/api/documentation — Swagger UI
+   - https://sentry.io → проєкт → **Issues**
+   - GitHub → **Pull requests** і **Actions** (для слайду про CI/CD)
+3. **Провідник Windows** у `D:\PhPLabs\ci-cd-lab\docs\` — UML-діаграми (`use-case-diagram.png`, `class-diagram.png`).
+4. **Термінал** у `D:\PhPLabs\ci-cd-lab`.
+
+### Облікові дані для демо (з `DatabaseSeeder`)
+
+| Роль | Email | Пароль | Що демонструє |
+|---|---|---|---|
+| Власник A | `owner@lab.test` | `password123` | має товари ID **1–4** → може редагувати |
+| Власник B («сусід») | `neighbour@lab.test` | `password123` | має товари ID **5, 6, 7, 8** → для перевірки 403 |
+
+---
+
+## 2. Структура доповіді (5–7 хв)
+
+| Час | Блок | Що показати |
+|---|---|---|
+| 0:00–0:45 | Вступ, мета, зв'язок з ЛР 2 | UML-прецедентів і класів у `docs\` (картинки) |
+| 0:45–2:30 | Архітектурні рішення | IDE: дерево `app\` і код сервісу/контролера (див. розд. 3) |
+| 2:30–4:00 | Живе демо Web + API | `/shop`, форма, Policy (403), Swagger з токеном |
+| 4:00–5:00 | Тести і кеш маршрутів | `php artisan test`, `route:cache` |
+| 5:00–6:00 | Sentry | `sentry:test`, `/debug/sentry-test`, панель Issues |
+| 6:00–7:00 | Висновки | 2–3 речення про DRY, SRP, якість |
+
+---
+
+## 3. Архітектура: що відкрити в IDE і що сказати
+
+Відкрий файли в такому порядку (ліворуч — файл, праворуч — що пояснити):
+
+| # | Файл (IDE: `Ctrl+P` → ім'я) | Проблема, яку вирішує |
+|---|---|---|
+| 1 | `app/Http/Requests/Product/StoreProductRequest.php` | Правила валідації один раз для Web і API (DRY). `authorize()` повертає `true`, права — у Policy |
+| 2 | `app/DTO/ProductDTO.php` | Сервіс отримує типізовані дані, а не `Request` або довільний масив |
+| 3 | `app/Services/ProductService.php` | **Єдина** бізнес-логіка. `DB::transaction()` для створення; задача в чергу **після** коміту |
+| 4 | `app/Http/Controllers/Web/ProductController.php` (метод `store`) | Тонкий контролер: `authorize` → сервіс → redirect |
+| 5 | `app/Http/Controllers/Api/V1/ProductApiController.php` (метод `store`) | Той самий сервіс → JSON 201. Це доказ DRY: логіка не дублюється |
+| 6 | `app/Policies/ProductPolicy.php` | Права: `update`/`delete` лише власнику (`user_id`) → 403 |
+| 7 | `app/Jobs/SendProductCreatedNotificationJob.php` | Фонова дія, яка не гальмує HTTP-відповідь |
+| 8 | `routes/api.php`, `routes/web.php` | Ресурсні маршрути, RMDB `{product}`, жодних closures |
+| 9 | `bootstrap/app.php` (блок `withExceptions`) | Sentry перехоплює винятки централізовано |
+
+### Що сказати про ключові рішення
+
+- **Тонкий контролер, товстий сервіс:** контролер не містить правил і запитів до БД, тільки Policy → сервіс → відповідь.
+- **Web і API — один сервіс:** `ProductService::createProduct()` викликають обидва контролери. Feature-тест `test_web_and_api_controllers_produce_identical_database_state` доводить однаковий результат.
+- **PSR-4:** `App\Services\ProductService` ↔ `app/Services/ProductService.php`. Namespace має збігатися з папкою, інакше `Class not found`.
+- **`DB::transaction()`:** створення атомарне (або все, або нічого). Задача в чергу ставиться після коміту, щоб воркер не прочитав незбережений товар.
+- **`route:cache`:** обробники — контролери, а не closures. Так кеш маршрутів стабільний (див. розд. 5).
+
+### UML (ЛР 2 ↔ реалізація)
+
+Відкрий `docs\use-case-diagram.png` і `docs\class-diagram.png` (або `docs\architecture.md` на GitHub).
+Скажи: клас `Product` з UML → модель `app/Models/Product.php` → таблиця `products` (міграція `2026_11_06_000003_create_products_table.php`); зв'язок 1:M `Category → Product` реалізовано через `category_id`.
+
+---
+
+## 4. Живе демо: що відкрити, куди вводити, що натискати
+
+### 4.1 Web (Blade): CRUD і права
+
+1. **Гість:** відкрий http://127.0.0.1:8000/shop — список товарів видно всім.
+2. **Гість → створення:** відкрий http://127.0.0.1:8000/shop/create → система перекине на `/login` (захищений маршрут).
+3. **Вхід:** на `/login` введи `owner@lab.test` / `password123` → **Увійти**.
+4. **Створення:** `/shop/create` → заповни форму:
+   - Назва: `Ноутбук Pro 16` (мінімум 3 символи)
+   - SKU: `NB-DEMO-001` (унікальний)
+   - Ціна: `45999.99`
+   - Залишок: `10`
+   - Категорія: обери зі списку
+   - Опис: будь-який текст (необов'язково)
+   → **Зберегти**. Зверху з'явиться повідомлення «Товар успішно створено!», а товар — у таблиці `/shop`.
+5. **Валідація:** спробуй зберегти з порожньою назвою або з уже існуючим SKU → червоні повідомлення під полями (FormRequest, 422 у вигляді помилок форми).
+6. **Редагування власного:** у таблиці `/shop` натисни **Редагувати** біля свого товару (ID 1–4) → зміни ціну → **Зберегти**.
+7. **403 для чужого:** вийди (кнопка Logout), увійди як `neighbour@lab.test` / `password123`, і в адресному рядку відкрий `http://127.0.0.1:8000/shop/1/edit` → сторінка **403 Forbidden** (товар ID 1 належить `owner`).
+   Це і є Policy: `ProductPolicy::update()` перевіряє `user_id`.
+
+### 4.2 REST API: Swagger UI з токеном Sanctum
+
+1. Відкрий http://127.0.0.1:8000/api/documentation.
+2. Розділ **Auth** → `POST /login` → **Try it out** → Body:
+   ```json
+   { "email": "owner@lab.test", "password": "password123" }
+   ```
+   → **Execute** → у відповіді скопіюй значення `token` (частина до пробілу; вигляд `7|xxxxx...`).
+3. Вгорі сторінки натисни **Authorize** → у поле `bearerAuth` встав **лише токен** (без слова Bearer) → **Authorize** → **Close**.
+4. Розділ **Products** → `POST /products` → **Try it out** → Body:
+   ```json
+   {
+     "name": "Смартфон Demo",
+     "sku": "SM-DEMO-001",
+     "price": 19999.00,
+     "stock_qty": 5,
+     "category_id": 1,
+     "description": "Створено з Swagger на захисті",
+     "is_active": true
+   }
+   ```
+   → **Execute** → очікуємо **201 Created** з JSON `data`.
+   Повтори з тим самим `sku` → **422** (унікальність у FormRequest).
+5. `PUT /products/{id}` з ID **1** (власний) → **200**. Зміни `id` на **5** (товар `neighbour`) → **403 Forbidden**.
+6. `POST /products` без **Authorize** (очисти токен кнопкою **Logout**) → **401 Unauthenticated**.
+
+Альтернатива Swagger — PowerShell (вводити в термінал у папці проєкту):
+
+```powershell
+$base = "http://127.0.0.1:8000/api/v1"
+$login = Invoke-RestMethod -Method Post -Uri "$base/login" -ContentType "application/json" -Body '{"email":"owner@lab.test","password":"password123"}'
+$h = @{ Authorization = "Bearer $($login.token)"; Accept = "application/json" }
+Invoke-RestMethod -Method Get -Uri "$base/user" -Headers $h
+```
+
+### 4.3 Тести: `php artisan test`
+
+У термінал у папці проєкту введи:
+
+```powershell
+php artisan test
+```
+
+Очікуваний результат: **Tests: 45 passed**. Прокоментуй:
+- **Unit** (`tests/Unit/ProductServiceTest.php`): `new ProductService()` без БД і HTTP, мілісекунди. Перевіряє `calculateDiscountedPrice()` і межі 0 / 100 / від'ємне значення.
+- **Feature** (`tests/Feature/ProductCrudRefactoringTest.php`): повний конвеєр маршрут → FormRequest → Policy → сервіс → БД. Повільніше, але ловить інтеграцію.
+- **`Queue::fake()`:** черга підмінюється, задача **не виконується**, а лише фіксується: `Queue::assertPushed(SendProductCreatedNotificationJob::class)`. Брокер не потрібен.
+- Тест `test_invalid_payload_neither_creates_product_nor_dispatches_job` доводить: при 422 ні запису, ні задачі.
+
+Якість коду (як у CI):
+
+```powershell
+./vendor/bin/pint --test
+```
+
+Очікуємо `{"tool":"pint","result":"passed"}`.
+
+### 4.4 Кеш маршрутів `route:cache`
+
+```powershell
+php artisan route:cache
+php artisan route:list --path=api/v1
+php artisan route:clear
+```
+
+Очікуємо `Routes cached successfully`. Поясни: обробники — контролери (`HealthCheckController`, `SystemInfoController`, `Api\V1\*`), тому кеш стабільний. Після показу обов'язково `route:clear`, інакше зміни маршрутів не підхоплюються.
+
+### 4.5 Sentry: перевірка і показ події
+
+1. **З'єднання з DSN** (у терміналі):
+   ```powershell
+   php artisan sentry:test
+   ```
+   Очікуємо повідомлення про успішну відправку події. Якщо пише `Could not discover DSN` — не заповнено `SENTRY_LARAVEL_DSN` у `.env` (див. розд. 1), після зміни: `php artisan config:clear`.
+2. **Виняток від імені користувача через браузер:** увійди як `owner@lab.test` (`/login`), відкрий http://127.0.0.1:8000/debug/sentry-test → сторінка помилки **500** (очікувано, це і є тестовий виняток `ЛР No9`).
+3. **Виняток через API з токеном:** у PowerShell (після логіну з розд. 4.2):
+   ```powershell
+   Invoke-WebRequest -Uri "http://127.0.0.1:8000/api/v1/debug/sentry-test" -Headers $h -UseBasicParsing
+   ```
+   → 500 (очікувано).
+4. **Панель Sentry:** sentry.io → **Issues** → відкрий подію `RuntimeException: Тестовий виняток для перевірки інтеграції Sentry (ЛР No9)`. Покажи:
+   - **Stack Trace**: `SentryTestController::__invoke` → маршрутизатор → middleware.
+   - **Request**: URL, метод, заголовки запиту.
+   - **User**: ID та Email (Email — лише коли `SENTRY_SEND_DEFAULT_PII=true`).
+   - **Environment**: `local`.
+
+> Якщо подія не з'являється: перевір DSN, що `SENTRY_LARAVEL_DSN` не порожній, і що `APP_ENV=local` (маршрут `/debug/sentry-test` існує лише локально; у `APP_ENV=testing` він відсутній і тести не шлють події).
+
+---
+
+## 5. Запитання на захисті (короткі відповіді)
+
+| Питання | Відповідь |
+|---|---|
+| Чому FormRequest, а не валідація в контролері? | Однакові правила для Web і API в одному місці; контролер не знає про правила; тестується окремо. |
+| Чому сервіс не приймає `Request`? | `Request` — HTTP-залежність. Сервіс без нього викликається з черги, команди, Unit-тесту. |
+| Де перевірка прав? | `ProductPolicy` через `$this->authorize()`. Гість → 401 (API) або `/login` (Web). Чужий → 403. |
+| Що таке `DB::transaction()` тут? | Створення/оновлення атомарні. Задача в чергу — після коміту. |
+| Unit проти Feature? | Unit — без ядра і БД, мілісекунди. Feature — увесь конвеєр, перевіряє інтеграцію. |
+| Чому closures не в маршрутах? | У Laravel 12 closures технічно серіалізуються (`SerializableClosure`), але кеш ламається, якщо closure захоплює несеріалізовані змінні або `$this`. Тому в курсі — контролери. |
+| Навіщо `SENTRY_LARAVEL_DSN=` порожнім у тестах? | Тести не шлють фейкові помилки в продакшн-проєкт Sentry. У CI це задано в `php-ci.yml`. |
+| Email у Sentry — безпечно? | Лише для локального демо (`SENTRY_SEND_DEFAULT_PII=true`). У продакшні за замовчуванням `false`. |
+
+---
+
+## 6. Відомі обмеження (чесно сказати на захисті)
+
+- Рефакторинг виконано для сутності **Product** (як у прикладі методички). Для інших сутностей (Category, Order, Review, Discount, Customer) лишилась схема ЛР 7–8 (окремі контролери без окремих FormRequest/Service).
+- Sentry вимагає реального DSN з твого облікового запису sentry.io; без нього `sentry:test` не відправить подію.
+- `calculateDiscountedPrice()` покритий Unit-тестами, але поки не використовується в інтерфейсі (чиста бізнес-метрика для демонстрації).
+- Лаб. 5 (`App\Http\Controllers\ProductController`, `/products`) лишилась як legacy-демо і не переведена на сервіс.
+
+---
+
+## 7. Метрики для звіту (до/після)
+
+| Компонент | До (`main`, ЛР 8) | Після (ЛР 9) |
+|---|---|---|
+| `Web\ProductController` (непорожні рядки) | 89 | 77 |
+| `Api\ProductApiController` → `Api\V1\ProductApiController` (з OpenAPI-анотаціями) | 180 | 156 |
+| `ProductService` (новий) | — | 61 |
+| Дублювання створення/оновлення між Web і API | так (2 копії логіки) | ні (1 сервіс) |
+| Closures у `routes/*.php` (обробники) | 3 | 0 |
+| Тести (`php artisan test`) | 37 | 45 |
+
+Примітка для звіту: сумарний обсяг коду трохи зріс (з'явились сервіс, DTO, FormRequest). Цінність не в «меншій кількості рядків», а в тому, що логіка лежить в одному місці й покрита тестами.
+
+---
+
+## 8. Перед здачею (чеклист)
+
+- [ ] `php artisan test` → 45 passed
+- [ ] `./vendor/bin/pint --test` → passed
+- [ ] `php artisan route:cache` → успішно, потім `php artisan route:clear`
+- [ ] `.env` з реальним DSN **не закомічено** (перевір `git status`)
+- [ ] `.env.example` містить `SENTRY_LARAVEL_DSN=` (порожній)
+- [ ] `php artisan sentry:test` → подія відправлена
+- [ ] Подія `Тестовий виняток… (ЛР No9)` видна в Sentry Issues з User
+- [ ] Гілка злита в `main` через PR, CI зелений
+- [ ] Issue закрито на Kanban-дошці
+- [ ] Скріни: `php artisan test`, `route:cache`, `sentry:test`, Sentry Issues, Swagger (201/403), `/shop`, GitHub Actions, PR

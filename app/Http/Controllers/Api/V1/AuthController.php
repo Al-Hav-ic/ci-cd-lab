@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -138,5 +138,13 @@ class AuthController extends Controller
         $request->user()->currentAccessToken()->delete();
 
         return response()->json(['message' => 'Вихід виконано успішно.']);
+    }
+
+    /**
+     * Поточний користувач за Bearer-токеном (замість closure у routes/api.php — лаб. 9).
+     */
+    public function user(Request $request): JsonResponse
+    {
+        return response()->json($request->user());
     }
 }

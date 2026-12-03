@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\V1;
 
-use App\DTOs\ProductDTO;
+use App\DTO\ProductDTO;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreProductRequest;
-use App\Http\Requests\UpdateProductRequest;
+use App\Http\Requests\Product\StoreProductRequest;
+use App\Http\Requests\Product\UpdateProductRequest;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
 use App\Services\ProductService;
@@ -39,17 +39,8 @@ class ProductApiController extends Controller
     )]
     public function index(): AnonymousResourceCollection
     {
-        // Жадібне завантаження зв'язків, щоб whenLoaded() їх серіалізував.
-        // Публічний read-only каталог містить лише схвалені відгуки.
-        $products = Product::query()
-            ->with([
-                'category:id,name',
-                'reviews' => static fn ($query) => $query->where('is_approved', true),
-            ])
-            ->orderBy('id', 'desc')
-            ->paginate(10);
-
-        return ProductResource::collection($products);
+        // Уся логіка вибірки (жадібне завантаження, пагінація) — у ProductService.
+        return ProductResource::collection($this->productService->getPaginatedList());
     }
 
     #[OA\Get(
@@ -109,7 +100,7 @@ class ProductApiController extends Controller
         $dto = ProductDTO::fromArray($request->validated());
 
         // Єдиний сервісний шар: той самий ProductService, що й у веб-контролері.
-        $product = $this->productService->create($dto, $request->user()->id);
+        $product = $this->productService->createProduct($dto, $request->user()->id);
 
         return (new ProductResource($product->load('category:id,name')))
             ->response()
@@ -151,7 +142,7 @@ class ProductApiController extends Controller
 
         $dto = ProductDTO::fromArray($request->validated());
 
-        $product = $this->productService->update($product, $dto);
+        $product = $this->productService->updateProduct($product, $dto);
 
         return new ProductResource($product->load('category:id,name'));
     }
@@ -176,7 +167,7 @@ class ProductApiController extends Controller
         // Політика: видаляти дозволено лише власнику запису, інакше 403.
         $this->authorize('delete', $product);
 
-        $product->delete();
+        $this->productService->deleteProduct($product);
 
         return response()->json(['message' => 'Товар успішно видалено.']);
     }

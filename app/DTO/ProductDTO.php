@@ -2,24 +2,29 @@
 
 declare(strict_types=1);
 
-namespace App\DTOs;
+namespace App\DTO;
 
 /**
- * Data Transfer Object for product create/update operations.
- * Keeps controllers thin and centralizes payload shape.
+ * Data Transfer Object для створення та оновлення товару (лаб. 9).
+ *
+ * Єдина «форма» даних між FormRequest, сервісом і Eloquent-моделлю: сервіс
+ * не залежить від Illuminate\Http\Request, а контролери не формують масиви вручну.
  */
-final class ProductDTO
+final readonly class ProductDTO
 {
     public function __construct(
-        public readonly string $name,
-        public readonly string $sku,
-        public readonly float $price,
-        public readonly int $stockQty,
-        public readonly int $categoryId,
-        public readonly ?string $description = null,
-        public readonly bool $isActive = true,
+        public string $name,
+        public string $sku,
+        public float $price,
+        public int $stockQty,
+        public int $categoryId,
+        public ?string $description = null,
+        public bool $isActive = true,
     ) {}
 
+    /**
+     * @param  array<string, mixed>  $data  Дані, перевірені FormRequest::validated()
+     */
     public static function fromArray(array $data): self
     {
         return new self(
@@ -33,6 +38,9 @@ final class ProductDTO
         );
     }
 
+    /**
+     * @return array<string, mixed> Масив для Product::create() / update()
+     */
     public function toArray(): array
     {
         return [
