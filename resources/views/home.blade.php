@@ -3,14 +3,14 @@
 @section('title', 'Головна сторінка')
 
 @section('content')
-    <div class="p-5 mb-4 bg-light rounded-3 shadow-sm">
-        <h1 class="display-5 fw-bold">Система продажу товарів у супермаркеті</h1>
-        <p class="col-md-8 fs-4">
+    <div class="hero mb-4">
+        <h1>Система продажу товарів у супермаркеті</h1>
+        <p>
             Лабораторна робота №7: користувацький інтерфейс на шаблонізаторі Blade
             у режимі Server-Side Rendering. Каталог, категорії, покупці, знижки,
             замовлення та відгуки керуються через HTML-форми з CSRF-захистом.
         </p>
-        <a href="{{ route('shop.index') }}" class="btn btn-primary btn-lg">Перейти до каталогу</a>
+        <a href="{{ route('shop.index') }}" class="btn btn-light btn-lg">Перейти до каталогу</a>
     </div>
 
     <div class="row g-3 mb-4">

@@ -6,9 +6,10 @@
     <title>@yield('title', 'Система продажу товарів у супермаркеті')</title>
     <!-- Bootstrap 5 через CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ asset('css/site.css') }}" rel="stylesheet">
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+<nav class="navbar navbar-expand-lg navbar-dark app-navbar mb-4">
     <div class="container">
         <a class="navbar-brand" href="{{ route('home') }}">Супермаркет</a>
         <div class="collapse navbar-collapse">

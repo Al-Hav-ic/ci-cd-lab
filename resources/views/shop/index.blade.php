@@ -10,7 +10,7 @@
         @endcan
     </div>
 
-    <table class="table table-bordered table-striped align-middle">
+    <table class="table table-hover align-middle">
         <thead class="table-dark">
         <tr>
             <th>ID</th>
