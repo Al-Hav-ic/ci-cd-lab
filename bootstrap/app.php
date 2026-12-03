@@ -4,6 +4,7 @@ use App\Http\Middleware\CheckAppClient;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Sentry\Laravel\Integration;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -38,6 +39,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Моніторинг помилок у реальному часі через Sentry (лабораторна №9):
+        // перехоплення необхідних винятків, фіксація Stack Trace, HTTP-контекст.
+        Integration::handles($exceptions);
+
         // REST API (/api/*) завжди повертає JSON-помилки навіть для клієнтів
         // без заголовка Accept: application/json (інакше 401/403 редіректили
         // б на HTML-сторінку /login) — лабораторна №8.
