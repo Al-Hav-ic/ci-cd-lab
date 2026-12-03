@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Теорія до лабораторної роботи №9 — Чиста архітектура, тестування, Sentry</title>
+<style>
+/* ============================================================
+   БРУТАЛІТ-СТИЛЬ — теорія до лабораторної роботи №9
+   ============================================================ */
+:root{
+  --b-bg:#f5f2ea; --b-panel:#ffffff; --b-ink:#111111; --b-line:#111111; --b-accent:#ff4d00; --b-mute:#444444;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--b-bg);color:var(--b-ink);
+  font:16px/1.7 "Courier New",ui-monospace,Menlo,Consolas,monospace;
+  -webkit-font-smoothing:antialiased}
+code,pre,kbd{font-family:"Courier New",ui-monospace,monospace}
+a{color:var(--b-accent)}
+h1,h2,h3,h4,p{margin-top:0}
+
+/* hero */
+.hero{background:#111;color:#fff;padding:42px 22px 36px;border-bottom:10px solid var(--b-accent)}
+.hero-in{max-width:1180px;margin:0 auto}
+.eyebrow{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--b-accent)}
+.hero h1{margin:0 0 12px;font-size:clamp(25px,4vw,38px);line-height:1.18;letter-spacing:-.02em;color:#fff;font-weight:900}
+.hero p{margin:0;max-width:80ch;font-size:16.5px;opacity:.92}
+.chips{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--b-accent);border:2px solid #111;color:#111;font-weight:700;padding:4px 12px;font-size:12.5px}
+
+/* layout */
+.wrap{max-width:1180px;margin:0 auto;padding:26px 22px 70px;display:grid;
+  grid-template-columns:262px minmax(0,1fr);gap:30px;align-items:start}
+@media(max-width:960px){.wrap{grid-template-columns:1fr;gap:18px}}
+.toc{position:sticky;top:18px;background:var(--b-panel);border:3px solid #111;border-radius:0;padding:16px 14px;
+  box-shadow:8px 8px 0 #111;max-height:calc(100vh - 36px);overflow:auto}
+.toc h2{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:900}
+.toc ol{margin:0;padding-left:18px;font-size:14px}
+.toc li{margin:5px 0}
+.toc a{text-decoration:none;color:#111;font-weight:700}
+.toc a:hover{color:var(--b-accent)}
+.toc .sep{height:1px;background:#111;margin:12px 0;list-style:none}
+
+main{min-width:0}
+section.card{background:var(--b-panel);border:3px solid #111;border-radius:0;padding:26px 28px;margin:0 0 22px;box-shadow:8px 8px 0 #111}
+h2{font-size:23px;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em;font-weight:900;border-bottom:3px solid #111;padding-bottom:6px}
+h2 .num{color:var(--b-accent);font-weight:900;margin-right:8px}
+h3{font-size:17.5px;margin:26px 0 8px;font-weight:900}
+h4{font-size:15px;margin:20px 0 6px;color:#111}
+p{margin:10px 0}
+ul,ol{margin:10px 0;padding-left:24px}
+li{margin:5px 0}
+.small{font-size:13.5px;color:var(--b-mute)}
+
+/* code */
+pre{background:#111;color:#f5f5f5;padding:14px 16px;border:3px solid #111;border-radius:0;overflow:auto;font-size:13.2px;line-height:1.6;margin:12px 0}
+:not(pre)>code{background:#f0f0ea;border:2px solid #111;border-radius:0;padding:1px 6px;font-size:13.4px;color:#111;white-space:nowrap}
+
+/* tables */
+.tw{overflow:auto;margin:14px 0;border:3px solid #111;border-radius:0;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px;border:2px solid #111}
+th,td{text-align:left;padding:9px 12px;border:2px solid #111;vertical-align:top}
+th{background:#111;color:#fff;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}
+tbody tr:last-child td{border-bottom:2px solid #111}
+tbody tr:hover{background:#f0f0ea}
+
+/* callouts */
+.note,.warn,.ok,.danger{border-radius:0;padding:13px 16px;margin:14px 0;font-size:14.5px;border:2px solid #111;border-left-width:8px}
+.note{background:#eaf1fe;border-color:#2f6feb;border-left-color:#2f6feb}
+.warn{background:#fdf3e0;border-color:#8a5a00;border-left-color:#8a5a00}
+.ok{background:#e8f6ee;border-color:#18794e;border-left-color:#18794e}
+.danger{background:#fdecea;border-color:#b42318;border-left-color:#b42318}
+
+/* diagram */
+.flow{display:grid;gap:10px;margin:16px 0}
+.flow-row{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.node{flex:1 1 150px;background:#f5f2ea;border:2px solid #111;border-radius:0;padding:10px 12px;font-size:13.2px;line-height:1.45}
+.node b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:900;color:#ff4d00;margin-bottom:3px}
+.node.red{background:#fdecea;border-color:#b42318}
+.node.red b{color:#b42318}
+.node.green{background:#e8f6ee;border-color:#18794e}
+.node.green b{color:#18794e}
+.arrow{flex:0 0 auto;align-self:center;color:#111;font-size:18px;font-weight:900}
+
+/* steps */
+.steps{counter-reset:s;list-style:none;padding:0;margin:16px 0}
+.steps li{counter-increment:s;position:relative;padding:0 0 14px 44px;margin:0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border:3px solid #111;border-radius:0;background:var(--b-accent);color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.steps li::after{content:"";position:absolute;left:13px;top:30px;bottom:0;width:2px;background:#111}
+.steps li:last-child::after{display:none}
+
+/* questions */
+details.qa{border:2px solid #111;border-radius:0;padding:0;margin:10px 0;background:#fff;overflow:hidden}
+details.qa summary{cursor:pointer;list-style:none;padding:13px 16px 13px 42px;position:relative;font-weight:700;font-size:15px;line-height:1.45}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary::before{content:"+";position:absolute;left:14px;top:11px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;border:2px solid #111;border-radius:0;background:#fff;color:#111;font-weight:700;font-size:15px}
+details.qa[open] summary::before{content:"-"}
+details.qa summary:hover{background:#f5f2ea}
+details.qa .ans{padding:2px 18px 16px;border-top:2px solid #111;font-size:14.6px;background:#fff}
+details.qa .ans p:first-child{margin-top:10px}
+
+/* footer */
+footer{max-width:1180px;margin:0 auto;padding:0 22px 60px;color:#444;font-size:13.5px}
+.top{position:fixed;right:18px;bottom:18px;width:42px;height:42px;border:3px solid #000;border-radius:0;background:#ff4d00;color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:18px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <p class="eyebrow">Лабораторна робота №9 — Чиста архітектура, тестування, моніторинг</p>
+    <h1>Лабораторна робота №9: Архітектурний рефакторинг, чистий код, тестування та моніторинг (Sentry)</h1>
+    <p>Відповіді на теоретично-практичні питання лабораторної роботи №9: проблема «товстих» контролерів, патерн Service Layer, DRY/SRP, PSR-4, CRUD-маршрути, Unit/Feature тести та інтеграція Sentry.</p>
+    <div class="chips">
+      <span class="chip">Service Layer</span><span class="chip">Clean Code</span><span class="chip">DRY</span><span class="chip">TDD</span><span class="chip">Sentry</span>
+    </div>
+    <div class="hero-links"><a href="../guide.html">← Довідник теорії (лаб. 1–9)</a> · <a href="index.html">← Збірник теорії</a></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside class="toc">
+    <h2>Зміст</h2>
+    <ol>
+<li><a href="#1-tvazhennya-kontroleriv-ta-service-layer">Проблема «товстих» контролерів та патерн Service Layer</a></li>
+<li><a href="#2-psr4-namespaces">Простори імен PSR-4 та сервісний шар</a></li>
+<li><a href="#3-crud-routes-binding">Побудова CRUD-маршрутів: ресурси, Route Model Binding, кешування</a></li>
+<li><a href="#4-testing-unit-feature">Unit- та функціональні тести</a></li>
+<li><a href="#5-sentry">Моніторинг та трекінг помилок: Sentry</a></li>
+<li><a href="#6-etapy">Етапи виконання роботи</a></li>
+<li><a href="#7-self-check-questions">Запитання для самоконтролю</a></li>
+<li><a href="#8-vysnivky">Висновок</a></li>
+    </ol>
+    <div style="margin-top:14px"><a href="index.html">← Збірник теорії</a></div>
+  </aside>
+
+  <main>
+    <section class="card" id="1-tvazhennya-kontroleriv-ta-service-layer">
+      <h2><span class="num">01</span>Проблема «товстих» контролерів та патерн Service Layer</h2>
+      <p>Після реалізації вебінтерфейсу (лаб. роб. 7) та REST API (лаб. роб. 8) виникає типова архітектурна проблема: два різних контролери — <code>ProductController</code> для Blade та <code>ProductApiController</code> для JSON — виконують однакові операції: валідацію даних, створення запису, синхронізацію зв’язків «багато-до-багатьох» (<code>sync()</code>) та роботу з транзакціями. Це порушує принцип DRY (Don’t Repeat Yourself) та SRP.</p>
+      <div class="callout note"><b>Значення для лабораторної роботи №9</b>Стандарт Laravel: «тонкий контролер — товстий сервіс». Контролер (Transport Layer) приймає HTTP-запит, перевіряє права (<code>$this-&gt;authorize()</code>), викликає сервіс і повертає відповідь (view/redirect/JsonResource); сервісний шар ізольований від HTTP-контексту.</div>
+      <h3>Що рефакторили на прикладі сутності Product</h3>
+      <div class="flow">
+        <div class="flow-row">
+          <div class="node"><b>Route</b>api/web resource або apiResource</div>
+          <div class="arrow">→</div>
+          <div class="node green"><b>FormRequest</b>Store/UpdateProductRequest</div>
+          <div class="arrow">→</div>
+          <div class="node"><b>Controller</b>«тонкий» (Web або Api/V1)</div>
+          <div class="arrow">→</div>
+          <div class="node red"><b>Service</b>ProductService (DB::transaction)</div>
+          <div class="arrow">→</div>
+          <div class="node"><b>Model / Job</b>Product, SendProductCreatedNotificationJob</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="2-psr4-namespaces">
+      <h2><span class="num">02</span>Простори імен PSR-4 та сервісний шар</h2>
+      <p>За PSR-4 логічна структура просторів імен у Laravel відповідає фізичній структурі у директорії <code>app/</code> (префікс <code>App\</code>):</p>
+      <ul>
+        <li><code>App\Http\Controllers\Web\</code> та <code>App\Http\Controllers\Api\V1\</code> — транспортні контролери за типами клієнтів/версіями API;</li>
+        <li><code>App\Http\Requests\Product\</code> — групування валідацій за сутністю;</li>
+        <li><code>App\Services\</code> — сервісні класи бізнес-логіки;</li>
+        <li><code>App\DTO\</code> — об’єкти передачі даних (<code>readonly</code>, PHP 8.2+).</li>
+      </ul>
+      <pre><code>final readonly class ProductDTO
+{
+    public function __construct(
+        public string $name,
+        public ?string $description,
+        public float $price,
+        public int $categoryId,
+        public array $tags = [],
+    ) {}
+}</code></pre>
+    </section>
+
+    <section class="card" id="3-crud-routes-binding">
+      <h2><span class="num">03</span>Побудова CRUD-маршрутів: ресурси, Route Model Binding, кешування</h2>
+      <p>Стратегія сучасного Laravel для масштабованості, безпеки та можливості кешування (<code>php artisan route:cache</code>):</p>
+      <ol class="steps">
+        <li><span>Ресурсні маршрути замість ручного переліку: <code>Route::resource('catalog', ProductController::class)</code> для Web та <code>Route::apiResource('products', ProductApiController::class)</code> для API (API-версії — тільки <code>index</code>/<code>show</code>).</span></li>
+        <li><span>Route Model Binding замість ручного пошуку: <code>show(Product $product)</code>; вкладені ресурси — <code>-&gt;scoped()</code> (запобігає IDOR).</span></li>
+        <li><span>Відмова від замикань (Closures) у файлах маршрутів — усі обробники в класи/контролери, бо Closure не серіалізується під час <code>route:cache</code>.</span></li>
+      </ol>
+      <pre><code>Route::get('/health', HealthCheckController::class)->name('api.health');
+Route::prefix('v1')->name('api.v1.')->group(function () {
+    Route::post('/login', [AuthController::class, 'login'])->name('login');
+    Route::apiResource('products', ProductApiController::class)->only(['index', 'show']);
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::apiResource('products', ProductApiController::class)->except(['index', 'show']);
+    });
+});</code></pre>
+    </section>
+
+    <section class="card" id="4-testing-unit-feature">
+      <h2><span class="num">04</span>Unit- та функціональні тести</h2>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Тип</th><th>Призначення</th><th>Приклад</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Unit (tests/Unit/)</strong></td><td>Чиста бізнес-логіка сервісу/моделі в ізоляції від БД/HTTP.</td><td><code>ProductServiceTest</code> — <code>calculateDiscountedPrice()</code>, граничні умови.</td></tr>
+            <tr><td><strong>Feature (tests/Feature/)</strong></td><td>Повний конвеєр: маршрути → middleware → валідація → політики → сервіс → БД → відповідь.</td><td><code>ProductCrudRefactoringTest</code> — CRUD, <code>Queue::fake()</code>, ідентичність Web/API.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Ключові сценарії в Feature-тестах</h3>
+      <ul>
+        <li>Тривалість: <code>Queue::fake()</code> без реального брокера.</li>
+        <li>Атомарність: <code>DB::transaction()</code> + диспетчер <code>SendProductCreatedNotificationJob</code>.</li>
+        <li>Єдність: створення через Web-форму і через REST API має давати ідентичний стан.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="5-sentry">
+      <h2><span class="num">05</span>Моніторинг та трекінг помилок: Sentry</h2>
+      <p>У промисловому середовищі текстові логи (<code>storage/logs/laravel.log</code>) є неефективними; Sentry — система моніторингу продуктивності та відстеження винятків у реальному часі.</p>
+      <div class="flow">
+        <div class="flow-row">
+          <div class="node red"><b>Exception</b>RuntimeException / любий необхідний</div>
+          <div class="arrow">→</div>
+          <div class="node green"><b>Sentry Integration</b>Integration::handles($exceptions)</div>
+          <div class="arrow">→</div>
+          <div class="node"><b>DSN</b>SENTRY_LARAVEL_DSN</div>
+        </div>
+      </div>
+      <pre><code>composer require sentry/sentry-laravel
+
+// bootstrap/app.php
+use Illuminate\Foundation\Configuration\Exceptions;
+use Sentry\Laravel\Integration;
+-&gt;withExceptions(function (Exceptions $exceptions): void {
+    Integration::handles($exceptions);
+})</code></pre>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Крок</th><th>Дія</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Реєстрація на sentry.io, створення проєкту Laravel, копіювання DSN.</td></tr>
+            <tr><td>2</td><td>Встановлення <code>composer require sentry/sentry-laravel</code>.</td></tr>
+            <tr><td>3</td><td>Публікація провайдера та вказівка <code>SENTRY_LARAVEL_DSN</code> у <code>.env</code>.</td></tr>
+            <tr><td>4</td><td>Перевірка: <code>php artisan sentry:test</code>.</td></tr>
+            <tr><td>5</td><td>Тестовий виняток (<code>throw new RuntimeException('Тестовий виняток… (ЛР No9)')</code>) із авторизованим користувачем.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn"><b>Для тестового середовища</b>У <code>APP_ENV=testing</code> мають залишатися <code>SENTRY_LARAVEL_DSN=</code> порожнім, щоб автоматизовані тести не надсилали фейкові помилки в Sentry.</div>
+    </section>
+
+    <section class="card" id="6-etapy">
+      <h2><span class="num">06</span>Етапи виконання роботи (підсумок порядку)</h2>
+      <ol class="steps">
+        <li>Підготовка гілки <code>feature/clean-architecture-sentry</code>, Issue, Kanban.</li>
+        <li>Винесення валідації в FormRequest (<code>Product/StoreProductRequest</code>, <code>Product/UpdateProductRequest</code>).</li>
+        <li>Сервісний шар <code>ProductService</code> з <code>DB::transaction()</code> та чергою (<code>SendProductCreatedNotificationJob</code>).</li>
+        <li>Рефакторинг контролерів (тонкі), маршрутів (<code>resource</code>/<code>apiResource</code>, RMDB, без closures), перевірка <code>route:cache</code>.</li>
+        <li>Тести: Unit (<code>ProductServiceTest</code>) та Feature (<code>ProductCrudRefactoringTest</code> + <code>Queue::fake()</code> + Web/API).</li>
+        <li>Інтеграція Sentry (<code>Integration::handles</code>, DSN, <code>sentry:test</code>).</li>
+        <li>Фінальна перевірка: Pint, повний набір тестів, PR + CI + злиття.</li>
+      </ol>
+    </section>
+
+    <section class="card" id="7-self-check-questions">
+      <h2><span class="num">07</span>Запитання для самоконтролю</h2>
+      <details class="qa">
+        <summary>1. Як винесення бізнес-логіки в Service та валідації в FormRequest забезпечує DRY і SRP при одночасній підтримці Web- та API?</summary>
+        <div class="ans"><p>Кожен компонент виконує одну відповідальність: Route → FormRequest → Controller → Policy → Service → Model/Job. Web і API отримують однукову бізнес-логіку через спільний <code>ProductService</code>, що усуває дублювання.</p></div>
+      </details>
+      <details class="qa">
+        <summary>2. Чому методи сервісного класу не рекомендують передавати безпосередньо <code>Illuminate\Http\Request</code>?</summary>
+        <div class="ans"><p>Сервісний шар має залежати лише від бізнес-типів/DTO, а не від HTTP-контексту; інакше сервіс стає тимчасовим і не тестуватиметься як чистий бізнес-клас.</p></div>
+      </details>
+      <details class="qa">
+        <summary>3. Як працює PSR-4 у Laravel і чому namespace має відповідати фізичній структурі у <code>app/</code>?</summary>
+        <div class="ans"><p>Префікс <code>App\</code> + PSR-4 відповідає шляхам у <code>app/</code>; відхилення призводить до <code>Class not found</code>.</p></div>
+      </details>
+      <details class="qa">
+        <summary>4. Чим відрізняються <code>Route::resource()</code> та <code>Route::apiResource()</code>? Чому Closures умирають під час <code>route:cache</code>?</summary>
+        <div class="ans"><p><code>resource</code> для web CRUD, <code>apiResource</code> — для API з відфільтрованими методами; анонімні функції не серіалізуються в кеш маршрутів.</p></div>
+      </details>
+      <details class="qa">
+        <summary>5. Навіщо обгортати операції з M:M та збереження в <code>DB::transaction()</code>?</summary>
+        <div class="ans"><p>Для атомарності операцій (створення/оновлення + sync + диспетчер) з fallback-логікою транзакції.</p></div>
+      </details>
+      <details class="qa">
+        <summary>6. У чому принципна відмінність Unit-тестів від Feature-тестів?</summary>
+        <div class="ans"><p>Unit — чиста бізнес-логіка, без ядра/БД; Feature — повний конвеєр, перевіряє маршрути, middleware, валідацію, політики, сервіс, БД, відповідь.</p></div>
+      </details>
+      <details class="qa">
+        <summary>7. Як працює перехоплення винятків у Sentry і чому у тестах <code>SENTRY_LARAVEL_DSN</code> має бути порожнім?</summary>
+        <div class="ans"><p>SDK ловить необхідні помилки, фіксує Stack Trace + HTTP-контекст + користувача; у тестах надсилання фейкових подій заборонено.</p></div>
+      </details>
+    </section>
+
+    <section class="card" id="8-vysnivky">
+      <h2><span class="num">08</span>Висновок</h2>
+      <p>Лабораторна робота №9 узгоджує чисту архітектуру (Service Layer, FormRequest, PSR-4), ефективний CRUD-роутинг і якісне тестування з моніторингом (Sentry), що підсилює попередній архітектурний фундамент лаб. №2–8.</p>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <p>Збірник теорії · <a href="../guide.html">Гайд по роботі з проєктом</a> · Лабораторна робота №9 — чиста архітектура, тести, Sentry.</p>
+</footer>
+<a class="top" href="#" title="Вгору" aria-label="Вгору">↑</a>
+</body>
+</html>
