@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\Diagnostics\SentryTestController;
 use App\Http\Controllers\DiscountController;
+use App\Http\Controllers\HealthCheckController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\SystemInfoController;
 use App\Http\Controllers\Web\CategoryController as WebCategoryController;
 use App\Http\Controllers\Web\CustomerController as WebCustomerController;
 use App\Http\Controllers\Web\DiscountController as WebDiscountController;
@@ -17,18 +20,16 @@ use App\Http\Controllers\Web\ReviewController as WebReviewController;
 use App\Http\Controllers\WebAuthController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/health', fn () => response()->json([
-    'status' => 'OK',
-    'service' => 'supermarket-api',
-    'timestamp' => now()->toIso8601String(),
-]));
+// Замикання (Closures) заборонені: лише контролери — інакше route:cache не працює (лаб. 9).
+Route::get('/health', HealthCheckController::class)->name('health');
+Route::get('/system-info', SystemInfoController::class)->name('system-info');
 
-Route::get('/system-info', fn () => response()->json([
-    'app' => config('app.name'),
-    'laravel' => app()->version(),
-    'php' => PHP_VERSION,
-    'environment' => app()->environment(),
-]));
+// Діагностика Sentry (лаб. 9): існує тільки в локальному середовищі, потребує входу.
+if (app()->isLocal()) {
+    Route::get('/debug/sentry-test', SentryTestController::class)
+        ->middleware('auth')
+        ->name('debug.sentry-test');
+}
 
 /*
 |--------------------------------------------------------------------------

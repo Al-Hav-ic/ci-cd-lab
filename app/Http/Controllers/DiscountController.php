@@ -4,12 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Discount\StoreDiscountRequest;
 use App\Models\Discount;
+use App\Services\DiscountService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
+/**
+ * JSON-API знижок (лаб. 5–6), тонкий контролер (лаб. 9).
+ */
 class DiscountController extends Controller
 {
+    public function __construct(private readonly DiscountService $discounts) {}
+
     public function index(): JsonResponse
     {
         $discounts = Discount::query()
@@ -23,18 +29,9 @@ class DiscountController extends Controller
         ], 200);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreDiscountRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'code' => ['required', 'string', 'max:64', 'unique:discounts,code'],
-            'percent' => ['required', 'numeric', 'between:0,100'],
-            'valid_from' => ['required', 'date'],
-            'valid_to' => ['required', 'date', 'after_or_equal:valid_from'],
-            'usage_limit' => ['nullable', 'integer', 'min:0'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
-
-        $discount = Discount::create($validated);
+        $discount = $this->discounts->create($request->validated());
 
         return response()->json([
             'status' => 'created',

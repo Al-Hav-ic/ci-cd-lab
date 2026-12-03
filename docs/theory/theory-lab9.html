@@ -140,7 +140,8 @@ footer{max-width:1180px;margin:0 auto;padding:0 22px 60px;color:#444;font-size:1
       <h2><span class="num">01</span>Проблема «товстих» контролерів та патерн Service Layer</h2>
       <p>Після реалізації вебінтерфейсу (лаб. роб. 7) та REST API (лаб. роб. 8) виникає типова архітектурна проблема: два різних контролери — <code>ProductController</code> для Blade та <code>ProductApiController</code> для JSON — виконують однакові операції: валідацію даних, створення запису, синхронізацію зв’язків «багато-до-багатьох» (<code>sync()</code>) та роботу з транзакціями. Це порушує принцип DRY (Don’t Repeat Yourself) та SRP.</p>
       <div class="callout note"><b>Значення для лабораторної роботи №9</b>Стандарт Laravel: «тонкий контролер — товстий сервіс». Контролер (Transport Layer) приймає HTTP-запит, перевіряє права (<code>$this-&gt;authorize()</code>), викликає сервіс і повертає відповідь (view/redirect/JsonResource); сервісний шар ізольований від HTTP-контексту.</div>
-      <h3>Що рефакторили на прикладі сутності Product</h3>
+      <h3>Що рефакторили: приклад Product, масштабовано на Category, Discount, Review, Order</h3>
+      <p class="small">Детально показано на <code>Product</code> (як у методичці). Ті самі кроки (FormRequest → Service → тонкий контролер) застосовано до <code>Category</code>, <code>Discount</code>, <code>Review</code> і <code>Order</code>. Зокрема, <code>OrderService</code> усунув дубль <code>recalculateTotals()</code>, а <code>ReviewService</code> закрив обхід модерації через API.</p>
       <div class="flow">
         <div class="flow-row">
           <div class="node"><b>Route</b>api/web resource або apiResource</div>
@@ -165,15 +166,21 @@ footer{max-width:1180px;margin:0 auto;padding:0 22px 60px;color:#444;font-size:1
         <li><code>App\Services\</code> — сервісні класи бізнес-логіки;</li>
         <li><code>App\DTO\</code> — об’єкти передачі даних (<code>readonly</code>, PHP 8.2+).</li>
       </ul>
+      <p>Приклад із проєкту — <code>App\DTO\ProductDTO</code> (readonly-властивості, типізовані поля замість масиву):</p>
       <pre><code>final readonly class ProductDTO
 {
     public function __construct(
         public string $name,
-        public ?string $description,
+        public string $sku,
         public float $price,
+        public int $stockQty,
         public int $categoryId,
-        public array $tags = [],
+        public ?string $description = null,
+        public bool $isActive = true,
     ) {}
+
+    public static function fromArray(array $data): self { /* з $request->validated() */ }
+    public function toArray(): array { /* для Product::create() / update() */ }
 }</code></pre>
     </section>
 
@@ -181,18 +188,26 @@ footer{max-width:1180px;margin:0 auto;padding:0 22px 60px;color:#444;font-size:1
       <h2><span class="num">03</span>Побудова CRUD-маршрутів: ресурси, Route Model Binding, кешування</h2>
       <p>Стратегія сучасного Laravel для масштабованості, безпеки та можливості кешування (<code>php artisan route:cache</code>):</p>
       <ol class="steps">
-        <li><span>Ресурсні маршрути замість ручного переліку: <code>Route::resource('catalog', ProductController::class)</code> для Web та <code>Route::apiResource('products', ProductApiController::class)</code> для API (API-версії — тільки <code>index</code>/<code>show</code>).</span></li>
-        <li><span>Route Model Binding замість ручного пошуку: <code>show(Product $product)</code>; вкладені ресурси — <code>-&gt;scoped()</code> (запобігає IDOR).</span></li>
-        <li><span>Відмова від замикань (Closures) у файлах маршрутів — усі обробники в класи/контролери, бо Closure не серіалізується під час <code>route:cache</code>.</span></li>
+        <li><span>Ресурсні маршрути замість ручного переліку: <code>Route::resource('shop', Web\ProductController::class)</code> для Web (у проєкті каталог на <code>/shop</code>) та <code>Route::apiResource('products', Api\V1\ProductApiController::class)</code> для API. API не має <code>create</code>/<code>edit</code> (немає HTML-форм), тому <code>apiResource</code> створює 5 маршрутів замість 7.</span></li>
+        <li><span>Route Model Binding замість ручного пошуку: <code>show(Product $product)</code> — Laravel сам знаходить модель за <code>{product}</code> і повертає 404. Для вкладених ресурсів (наприклад, <code>/orders/{order}/items/{item}</code>) — <code>-&gt;scoped()</code>, що запобігає IDOR (підстановці чужого ID).</span></li>
+        <li><span>Обробники — у контролерах, а не в closures. У Laravel 12 closures у маршрутах технічно серіалізуються (через <code>SerializableClosure</code>), але кеш ламається, щойно closure захоплює несеріалізовану змінну або <code>$this</code>. Тому курс вимагає <code>HealthCheckController</code> / <code>SystemInfoController</code> з методом <code>__invoke</code>: кеш стабільний, маршрути явні.</span></li>
       </ol>
-      <pre><code>Route::get('/health', HealthCheckController::class)->name('api.health');
-Route::prefix('v1')->name('api.v1.')->group(function () {
+      <pre><code>// routes/api.php (фактичний код проєкту)
+Route::prefix('v1')->name('api.v1.')->group(function (): void {
     Route::post('/login', [AuthController::class, 'login'])->name('login');
+
+    // Публічне читання
     Route::apiResource('products', ProductApiController::class)->only(['index', 'show']);
-    Route::middleware('auth:sanctum')->group(function () {
+
+    // Захищені операції модифікації (Bearer-токен Sanctum)
+    Route::middleware('auth:sanctum')->group(function (): void {
         Route::apiResource('products', ProductApiController::class)->except(['index', 'show']);
     });
-});</code></pre>
+});
+
+// routes/web.php: invokable-контролер замість closure
+Route::get('/health', HealthCheckController::class)->name('health');</code></pre>
+      <p class="small">Перевірка: <code>php artisan route:list --path=api/v1</code> і <code>php artisan route:cache</code> → <code>php artisan route:clear</code>.</p>
     </section>
 
     <section class="card" id="4-testing-unit-feature">
@@ -208,7 +223,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
       </div>
       <h3>Ключові сценарії в Feature-тестах</h3>
       <ul>
-        <li>Тривалість: <code>Queue::fake()</code> без реального брокера.</li>
+        <li>Черга: <code>Queue::fake()</code> підміняє драйвер черги — задача не виконується, а лише фіксується: <code>Queue::assertPushed(SendProductCreatedNotificationJob::class)</code>. Жодного реального брокера не потрібно.</li>
+        <li>Невалідні дані: FormRequest повертає 422 ще до сервісу — ні запису в БД, ні задачі в черзі (<code>Queue::assertNothingPushed()</code>).</li>
+        <li>Чужий запис: <code>ProductPolicy</code> дає 403 для Web і API.</li>
         <li>Атомарність: <code>DB::transaction()</code> + диспетчер <code>SendProductCreatedNotificationJob</code>.</li>
         <li>Єдність: створення через Web-форму і через REST API має давати ідентичний стан.</li>
       </ul>
@@ -219,7 +236,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
       <p>У промисловому середовищі текстові логи (<code>storage/logs/laravel.log</code>) є неефективними; Sentry — система моніторингу продуктивності та відстеження винятків у реальному часі.</p>
       <div class="flow">
         <div class="flow-row">
-          <div class="node red"><b>Exception</b>RuntimeException / любий необхідний</div>
+          <div class="node red"><b>Exception</b>будь-який необроблений виняток (наприклад, RuntimeException)</div>
           <div class="arrow">→</div>
           <div class="node green"><b>Sentry Integration</b>Integration::handles($exceptions)</div>
           <div class="arrow">→</div>
@@ -242,10 +259,11 @@ use Sentry\Laravel\Integration;
             <tr><td>2</td><td>Встановлення <code>composer require sentry/sentry-laravel</code>.</td></tr>
             <tr><td>3</td><td>Публікація провайдера та вказівка <code>SENTRY_LARAVEL_DSN</code> у <code>.env</code>.</td></tr>
             <tr><td>4</td><td>Перевірка: <code>php artisan sentry:test</code>.</td></tr>
-            <tr><td>5</td><td>Тестовий виняток (<code>throw new RuntimeException('Тестовий виняток… (ЛР No9)')</code>) із авторизованим користувачем.</td></tr>
+            <tr><td>5</td><td>Тестовий виняток через діагностичний маршрут <code>/debug/sentry-test</code> (лише <code>APP_ENV=local</code>) — від імені авторизованого користувача (сесія або Bearer-токен).</td></tr>
           </tbody>
         </table>
       </div>
+      <div class="callout note"><b>Секція User у Sentry</b>Дані користувача (ID, Email) надсилаються лише при <code>SENTRY_SEND_DEFAULT_PII=true</code> (у <code>.env</code> для демо; у <code>.env.example</code> — <code>false</code>). Це персональні дані, тому в продакшні їх вмикають свідомо.</div>
       <div class="callout warn"><b>Для тестового середовища</b>У <code>APP_ENV=testing</code> мають залишатися <code>SENTRY_LARAVEL_DSN=</code> порожнім, щоб автоматизовані тести не надсилали фейкові помилки в Sentry.</div>
     </section>
 
@@ -266,31 +284,33 @@ use Sentry\Laravel\Integration;
       <h2><span class="num">07</span>Запитання для самоконтролю</h2>
       <details class="qa">
         <summary>1. Як винесення бізнес-логіки в Service та валідації в FormRequest забезпечує DRY і SRP при одночасній підтримці Web- та API?</summary>
-        <div class="ans"><p>Кожен компонент виконує одну відповідальність: Route → FormRequest → Controller → Policy → Service → Model/Job. Web і API отримують однукову бізнес-логіку через спільний <code>ProductService</code>, що усуває дублювання.</p></div>
+        <div class="ans"><p><b>DRY:</b> правила валідації живуть в одному FormRequest (<code>Product\StoreProductRequest</code>), а створення, оновлення та видалення — в одному <code>ProductService</code>. Web-контролер і API-контролер лише перекладають запит у виклик сервісу, тому зміна правила чи логіки виконується в одному місці, а не у двох.</p>
+<p><b>SRP:</b> кожен компонент має одну відповідальність: Request перевіряє вхідні дані, Policy — права, Controller — транспорт (HTTP ↔ сервіс), Service — бізнес-правила та транзакції, Model — збереження, Job — фонова дія.</p></div>
       </details>
       <details class="qa">
         <summary>2. Чому методи сервісного класу не рекомендують передавати безпосередньо <code>Illuminate\Http\Request</code>?</summary>
-        <div class="ans"><p>Сервісний шар має залежати лише від бізнес-типів/DTO, а не від HTTP-контексту; інакше сервіс стає тимчасовим і не тестуватиметься як чистий бізнес-клас.</p></div>
+        <div class="ans"><p><code>Request</code> — це HTTP-об'єкт (заголовки, сесія, маршрут, IP). Якщо сервіс його приймає, він залежить від HTTP: його не можна викликати з черги, консольної команди чи Unit-тесту без імітації запиту, а сервіс починає дублювати валідацію, читаючи поля напряму. Сервісу передають типізовані дані — <code>ProductDTO</code> (або масив після <code>validated()</code>).</p></div>
       </details>
       <details class="qa">
         <summary>3. Як працює PSR-4 у Laravel і чому namespace має відповідати фізичній структурі у <code>app/</code>?</summary>
-        <div class="ans"><p>Префікс <code>App\</code> + PSR-4 відповідає шляхам у <code>app/</code>; відхилення призводить до <code>Class not found</code>.</p></div>
+        <div class="ans"><p>Composer за правилом <code>"App\\": "app/"</code> (у <code>composer.json</code>) перетворює простір імен на шлях: <code>App\Services\ProductService</code> → <code>app/Services/ProductService.php</code>. Якщо клас лежить в іншій папці або namespace не збігається з розташуванням (наприклад, файл у <code>app/Service/</code>, а namespace <code>App\Services</code>), PHP не знайде файл і виникає <code>Class not found</code>. Після перенесення файлу виконують <code>composer dump-autoload</code>.</p></div>
       </details>
       <details class="qa">
-        <summary>4. Чим відрізняються <code>Route::resource()</code> та <code>Route::apiResource()</code>? Чому Closures умирають під час <code>route:cache</code>?</summary>
-        <div class="ans"><p><code>resource</code> для web CRUD, <code>apiResource</code> — для API з відфільтрованими методами; анонімні функції не серіалізуються в кеш маршрутів.</p></div>
+        <summary>4. Чим відрізняються <code>Route::resource()</code> та <code>Route::apiResource()</code>? Чому Closures заважають <code>route:cache</code>?</summary>
+        <div class="ans"><p><code>resource()</code> створює 7 маршрутів, включно з <code>create</code>/<code>edit</code> (HTML-форми); <code>apiResource()</code> — 5 без них, бо API форм не відображає.</p>
+        <p>Closure — анонімна функція. Laravel 12 серіалізує її через <code>SerializableClosure</code>, тому <code>route:cache</code> з closure технічно працює, але кеш стає крихким: closure, що захоплює несеріалізовані змінні або <code>$this</code>, ламає кешування. Тому в проєкті всі обробники — контролери (<code>__invoke</code> або методи), і <code>route:cache</code> стабільний.</p></div>
       </details>
       <details class="qa">
         <summary>5. Навіщо обгортати операції з M:M та збереження в <code>DB::transaction()</code>?</summary>
-        <div class="ans"><p>Для атомарності операцій (створення/оновлення + sync + диспетчер) з fallback-логікою транзакції.</p></div>
+        <div class="ans"><p>Щоб операція була атомарною: або виконуються всі кроки (запис + <code>sync()</code> зв'язків M:M), або жоден. Якщо <code>sync()</code> впаде після <code>create()</code>, без транзакції в БД залишиться товар без зв'язків. Транзакція відкочує всі зміни при винятку. Задачу в чергу ставлять <b>після</b> коміту, інакше воркер може прочитати ще не збережений запис. У проєкті M:M — <code>Order ↔ Discount</code> (таблиця <code>discount_order</code>), синхронізація в <code>OrderController::syncDiscounts</code>.</p></div>
       </details>
       <details class="qa">
-        <summary>6. У чому принципна відмінність Unit-тестів від Feature-тестів?</summary>
-        <div class="ans"><p>Unit — чиста бізнес-логіка, без ядра/БД; Feature — повний конвеєр, перевіряє маршрути, middleware, валідацію, політики, сервіс, БД, відповідь.</p></div>
+        <summary>6. У чому принципова відмінність Unit-тестів від Feature-тестів за швидкістю та обсягом компонентів?</summary>
+        <div class="ans"><p>Unit-тест створює клас напряму (<code>new ProductService()</code>) і виконується за мілісекунди без БД, HTTP і ядра Laravel. Feature-тест піднімає застосунок і проходить увесь конвеєр: маршрут → middleware → FormRequest → Policy → сервіс → БД → відповідь. Тому Feature повільніший, але ловить помилки інтеграції, які Unit не побачить.</p></div>
       </details>
       <details class="qa">
         <summary>7. Як працює перехоплення винятків у Sentry і чому у тестах <code>SENTRY_LARAVEL_DSN</code> має бути порожнім?</summary>
-        <div class="ans"><p>SDK ловить необхідні помилки, фіксує Stack Trace + HTTP-контекст + користувача; у тестах надсилання фейкових подій заборонено.</p></div>
+        <div class="ans"><p><code>Integration::handles($exceptions)</code> реєструє обробник у <code>withExceptions()</code>: коли виняток не оброблено, SDK формує подію зі Stack Trace, HTTP-контекстом (URL, метод, заголовки), середовищем і користувачем (ID, а email — при <code>SENTRY_SEND_DEFAULT_PII=true</code>), і відправляє її на DSN. Якщо DSN порожній, подія нікуди не йде. Тому в тестах <code>SENTRY_LARAVEL_DSN</code> порожній: щоб тести не слали фейкові помилки у продакшн-проєкт Sentry (у CI це задано в <code>php-ci.yml</code>).</p></div>
       </details>
     </section>
 

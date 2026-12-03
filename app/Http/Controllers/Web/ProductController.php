@@ -4,31 +4,31 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
+use App\DTO\ProductDTO;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Product\StoreProductRequest;
+use App\Http\Requests\Product\UpdateProductRequest;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\ProductService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Веб-CRUD головної сутності Product (лаб. 7).
+ * Веб-CRUD головної сутності Product (лаб. 7), тонкий контролер (лаб. 9).
  *
- * На відміну від API-контролера лаб. 5, методи повертають Blade-представлення:
- * index/show — сторінки каталогу, create/edit — HTML-форми з CSRF-захистом.
+ * Контролер лише: приймає запит, перевіряє Policy, викликає ProductService
+ * і повертає Blade-представлення або redirect. Бізнес-логіка — у сервісі.
  */
 class ProductController extends Controller
 {
+    public function __construct(private readonly ProductService $productService) {}
+
     public function index(): View
     {
-        // Жадібне завантаження зв'язку 1:M, реалізованого в лаб. 6.
-        $products = Product::query()
-            ->with(['category:id,name', 'reviews:id,product_id,rating,text'])
-            ->orderBy('id', 'desc')
-            ->paginate(10);
-
-        return view('shop.index', ['products' => $products]);
+        return view('shop.index', [
+            'products' => $this->productService->getPaginatedList(),
+        ]);
     }
 
     public function show(Product $product): View
@@ -40,27 +40,19 @@ class ProductController extends Controller
 
     public function create(): View
     {
-        $categories = Category::query()->orderBy('name')->get();
-
-        return view('shop.create', ['categories' => $categories]);
+        return view('shop.create', [
+            'categories' => Category::query()->orderBy('name')->get(),
+        ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreProductRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'min:3', 'max:255'],
-            'sku' => ['required', 'string', 'max:64', 'unique:products,sku'],
-            'price' => ['required', 'numeric', 'min:0'],
-            'stock_qty' => ['required', 'integer', 'min:0'],
-            'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
+        $this->authorize('create', Product::class);
 
-        // Запис прив'язується до поточного користувача — власник для ProductPolicy.
-        $validated['user_id'] = auth()->id();
-
-        Product::create($validated);
+        $this->productService->createProduct(
+            ProductDTO::fromArray($request->validated()),
+            $request->user()->id,
+        );
 
         return redirect()
             ->route('shop.index')
@@ -69,30 +61,22 @@ class ProductController extends Controller
 
     public function edit(Product $product): View
     {
-        // Політика: редагувати дозволено лише власнику запису (інакше — 403).
         $this->authorize('update', $product);
 
-        $categories = Category::query()->orderBy('name')->get();
-
-        return view('shop.edit', ['product' => $product, 'categories' => $categories]);
+        return view('shop.edit', [
+            'product' => $product,
+            'categories' => Category::query()->orderBy('name')->get(),
+        ]);
     }
 
-    public function update(Request $request, Product $product): RedirectResponse
+    public function update(UpdateProductRequest $request, Product $product): RedirectResponse
     {
         $this->authorize('update', $product);
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'min:3', 'max:255'],
-            // ignore(): власний поточний SKU не вважається конфліктом унікальності
-            'sku' => ['required', 'string', 'max:64', Rule::unique('products', 'sku')->ignore($product->id)],
-            'price' => ['required', 'numeric', 'min:0'],
-            'stock_qty' => ['required', 'integer', 'min:0'],
-            'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
-
-        $product->update($validated);
+        $this->productService->updateProduct(
+            $product,
+            ProductDTO::fromArray($request->validated()),
+        );
 
         return redirect()
             ->route('shop.index')
@@ -103,7 +87,7 @@ class ProductController extends Controller
     {
         $this->authorize('delete', $product);
 
-        $product->delete();
+        $this->productService->deleteProduct($product);
 
         return redirect()
             ->route('shop.index')

@@ -2,15 +2,17 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\V1;
 
+use App\DTO\ProductDTO;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Product\StoreProductRequest;
+use App\Http\Requests\Product\UpdateProductRequest;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
+use App\Services\ProductService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Validation\Rule;
 use OpenApi\Attributes as OA;
 
 /**
@@ -22,6 +24,8 @@ use OpenApi\Attributes as OA;
  */
 class ProductApiController extends Controller
 {
+    public function __construct(private readonly ProductService $productService) {}
+
     #[OA\Get(
         path: '/products',
         summary: 'Отримати список товарів із пагінацією',
@@ -35,17 +39,8 @@ class ProductApiController extends Controller
     )]
     public function index(): AnonymousResourceCollection
     {
-        // Жадібне завантаження зв'язків, щоб whenLoaded() їх серіалізував.
-        // Публічний read-only каталог містить лише схвалені відгуки.
-        $products = Product::query()
-            ->with([
-                'category:id,name',
-                'reviews' => static fn ($query) => $query->where('is_approved', true),
-            ])
-            ->orderBy('id', 'desc')
-            ->paginate(10);
-
-        return ProductResource::collection($products);
+        // Уся логіка вибірки (жадібне завантаження, пагінація) — у ProductService.
+        return ProductResource::collection($this->productService->getPaginatedList());
     }
 
     #[OA\Get(
@@ -97,26 +92,15 @@ class ProductApiController extends Controller
             new OA\Response(response: 422, description: 'Помилка валідації вхідних даних'),
         ]
     )]
-    public function store(Request $request): JsonResponse
+    public function store(StoreProductRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'min:3', 'max:255'],
-            'sku' => ['required', 'string', 'max:64', 'unique:products,sku'],
-            'price' => ['required', 'numeric', 'min:0'],
-            'stock_qty' => ['required', 'integer', 'min:0'],
-            'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
-
         // Політика: створення дозволено будь-якому автентифікованому користувачу.
         $this->authorize('create', Product::class);
 
-        $product = Product::create([
-            ...$validated,
-            // Запис прив'язується до власника за токеном (не довіряємо запиту).
-            'user_id' => $request->user()->id,
-        ]);
+        $dto = ProductDTO::fromArray($request->validated());
+
+        // Єдиний сервісний шар: той самий ProductService, що й у веб-контролері.
+        $product = $this->productService->createProduct($dto, $request->user()->id);
 
         return (new ProductResource($product->load('category:id,name')))
             ->response()
@@ -151,22 +135,14 @@ class ProductApiController extends Controller
             new OA\Response(response: 422, description: 'Помилка валідації вхідних даних'),
         ]
     )]
-    public function update(Request $request, Product $product): ProductResource
+    public function update(UpdateProductRequest $request, Product $product): ProductResource
     {
         // Політика: оновлювати дозволено лише власнику запису, інакше 403.
         $this->authorize('update', $product);
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'min:3', 'max:255'],
-            'sku' => ['required', 'string', 'max:64', Rule::unique('products', 'sku')->ignore($product->id)],
-            'price' => ['required', 'numeric', 'min:0'],
-            'stock_qty' => ['required', 'integer', 'min:0'],
-            'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
+        $dto = ProductDTO::fromArray($request->validated());
 
-        $product->update($validated);
+        $product = $this->productService->updateProduct($product, $dto);
 
         return new ProductResource($product->load('category:id,name'));
     }
@@ -191,7 +167,7 @@ class ProductApiController extends Controller
         // Політика: видаляти дозволено лише власнику запису, інакше 403.
         $this->authorize('delete', $product);
 
-        $product->delete();
+        $this->productService->deleteProduct($product);
 
         return response()->json(['message' => 'Товар успішно видалено.']);
     }

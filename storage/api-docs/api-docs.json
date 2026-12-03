@@ -18,7 +18,7 @@
                     "Auth"
                 ],
                 "summary": "Реєстрація нового користувача API та отримання Bearer-токена",
-                "operationId": "5d4fa5d5607ed675ba93907e1fc94534",
+                "operationId": "e6d1fcf1feab4f92eacb72353c6dfbcd",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -88,7 +88,7 @@
                     "Auth"
                 ],
                 "summary": "Автентифікація користувача та отримання Bearer-токена",
-                "operationId": "67d6d0fdd54fba132e1b6f55ca254183",
+                "operationId": "72bf786ad8ff53c7391309c836350a8d",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -147,7 +147,7 @@
                     "Auth"
                 ],
                 "summary": "Вихід: відкликати поточний токен доступу",
-                "operationId": "28d48c13fca984400ac8de99f54ee13a",
+                "operationId": "5660f1ae61b95f0283dfc205d5ffdad5",
                 "responses": {
                     "200": {
                         "description": "Поточний токен видалено"
@@ -169,7 +169,7 @@
                     "Catalog"
                 ],
                 "summary": "Список категорій товарів (read-only)",
-                "operationId": "289aa7aabb0be85ca7872c46dae173c4",
+                "operationId": "3b486d056e69a8d4b6e0e5732e7fe845",
                 "responses": {
                     "200": {
                         "description": "Успішне отримання списку"
@@ -183,7 +183,7 @@
                     "Catalog"
                 ],
                 "summary": "Список знижок, що застосовуються до замовлень (M:M, read-only)",
-                "operationId": "afa1306445968126885245e62b39fb19",
+                "operationId": "9bf9e96089141e1fdb4a58cedbfc7c37",
                 "responses": {
                     "200": {
                         "description": "Успішне отримання списку"
@@ -197,7 +197,7 @@
                     "Catalog"
                 ],
                 "summary": "Останні схвалені відгуки про товари (read-only)",
-                "operationId": "871e15b2aa0603484f32ad4b7b9a2e07",
+                "operationId": "2416be67466f426e192f01dbb4adc8c5",
                 "parameters": [
                     {
                         "name": "page",
@@ -222,7 +222,7 @@
                     "Products"
                 ],
                 "summary": "Отримати список товарів із пагінацією",
-                "operationId": "645256586450da9881e2fe9ed1024521",
+                "operationId": "3585b45f42921491eef9c5a91fa8d2a8",
                 "parameters": [
                     {
                         "name": "page",
@@ -245,7 +245,7 @@
                     "Products"
                 ],
                 "summary": "Створити новий товар (потрібен Bearer-токен)",
-                "operationId": "5c64e84cc4ad3cc8d4f458a2164932fa",
+                "operationId": "4ae952b2edbdb753c67f42b39a9d3af4",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -255,6 +255,7 @@
                                     "name",
                                     "sku",
                                     "price",
+                                    "stock_qty",
                                     "category_id"
                                 ],
                                 "properties": {
@@ -318,7 +319,7 @@
                     "Products"
                 ],
                 "summary": "Отримати один товар за ідентифікатором",
-                "operationId": "1add5d6cf95e0730ed090c24b93c604f",
+                "operationId": "b785daed0806e62fa44dc00211ca82b3",
                 "parameters": [
                     {
                         "name": "id",
@@ -344,7 +345,7 @@
                     "Products"
                 ],
                 "summary": "Оновити товар (лише власник запису)",
-                "operationId": "add069f67ed897076cc45c09fb835f4b",
+                "operationId": "0c0a59fadfffdbb923df5489c0151b48",
                 "parameters": [
                     {
                         "name": "id",
@@ -365,6 +366,7 @@
                                     "name",
                                     "sku",
                                     "price",
+                                    "stock_qty",
                                     "category_id"
                                 ],
                                 "properties": {
@@ -420,7 +422,7 @@
                     "Products"
                 ],
                 "summary": "Видалити товар (лише власник запису)",
-                "operationId": "b589f291e75dfe26c40b68c1e289cd52",
+                "operationId": "1d718b2716fd9d7bbd91b05e7690f902",
                 "parameters": [
                     {
                         "name": "id",
