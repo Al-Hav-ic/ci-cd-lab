@@ -16,6 +16,9 @@
 | 6 | [theory-lab6.html](theory-lab6.html) |
 | 7 | [theory-lab7.html](theory-lab7.html) |
 | 8 | [theory-lab8.html](theory-lab8.html) |
+| 9 | [theory-lab9.html](theory-lab9.html) (теорія з поясненнями «Простими словами») |
+
+Окремий покроковий гайд захисту лаб. 9 (тільки для ЛР 9): [guide-lab9.html](guide-lab9.html). Джерело гайда — `DEFENSE.md` у корені репозиторію; HTML генерується з нього скриптом `_tools/build-guide-lab9-html.php`.
 
 Джерело для лаб. 2–8: `labN/THEORY.md` у робочій теці PhPLabs (генерація — `_tools/build-theory-html.php`). Лаб. 1 — розширений HTML з питаннями та відповідями.
 

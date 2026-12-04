@@ -28,6 +28,8 @@ h1,h2,h3,h4,p{margin-top:0}
 .hero p{margin:0;max-width:80ch;font-size:16.5px;opacity:.92}
 .chips{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:var(--b-accent);border:2px solid #111;color:#111;font-weight:700;padding:4px 12px;font-size:12.5px}
+.hero-links{margin-top:14px;font-size:14px}
+.hero-links a{color:#fff;font-weight:700}
 
 /* layout */
 .wrap{max-width:1180px;margin:0 auto;padding:26px 22px 70px;display:grid;
@@ -35,12 +37,11 @@ h1,h2,h3,h4,p{margin-top:0}
 @media(max-width:960px){.wrap{grid-template-columns:1fr;gap:18px}}
 .toc{position:sticky;top:18px;background:var(--b-panel);border:3px solid #111;border-radius:0;padding:16px 14px;
   box-shadow:8px 8px 0 #111;max-height:calc(100vh - 36px);overflow:auto}
-.toc h2{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:900}
+.toc h2{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:900;border:0;padding:0}
 .toc ol{margin:0;padding-left:18px;font-size:14px}
 .toc li{margin:5px 0}
 .toc a{text-decoration:none;color:#111;font-weight:700}
 .toc a:hover{color:var(--b-accent)}
-.toc .sep{height:1px;background:#111;margin:12px 0;list-style:none}
 
 main{min-width:0}
 section.card{background:var(--b-panel);border:3px solid #111;border-radius:0;padding:26px 28px;margin:0 0 22px;box-shadow:8px 8px 0 #111}
@@ -71,6 +72,11 @@ tbody tr:hover{background:#f0f0ea}
 .warn{background:#fdf3e0;border-color:#8a5a00;border-left-color:#8a5a00}
 .ok{background:#e8f6ee;border-color:#18794e;border-left-color:#18794e}
 .danger{background:#fdecea;border-color:#b42318;border-left-color:#b42318}
+
+/* «Простими словами» — пояснення для дитини */
+.kid{background:#fff7cc;border:3px dashed #111;border-left:10px solid #f5b400;padding:14px 18px;margin:16px 0;font-size:15px;line-height:1.6}
+.kid-title{display:block;font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;color:#111}
+.kid p{margin:6px 0}
 
 /* diagram */
 .flow{display:grid;gap:10px;margin:16px 0}
@@ -111,10 +117,11 @@ footer{max-width:1180px;margin:0 auto;padding:0 22px 60px;color:#444;font-size:1
   <div class="hero-in">
     <p class="eyebrow">Лабораторна робота №9 — Чиста архітектура, тестування, моніторинг</p>
     <h1>Лабораторна робота №9: Архітектурний рефакторинг, чистий код, тестування та моніторинг (Sentry)</h1>
-    <p>Відповіді на теоретично-практичні питання лабораторної роботи №9: проблема «товстих» контролерів, патерн Service Layer, DRY/SRP, PSR-4, CRUD-маршрути, Unit/Feature тести та інтеграція Sentry.</p>
+    <p>Теорія з поясненнями: що таке шари програми, навіщо сервіс, як працюють транзакції, черги, права доступу, тести та Sentry. Блоки <b>«Простими словами»</b> пояснюють складне так, ніби ти розповідаєш дитині.</p>
     <div class="chips">
-      <span class="chip">Service Layer</span><span class="chip">Clean Code</span><span class="chip">DRY</span><span class="chip">TDD</span><span class="chip">Sentry</span>
+      <span class="chip">Service Layer</span><span class="chip">Clean Code</span><span class="chip">DRY</span><span class="chip">Транзакції</span><span class="chip">Черги</span><span class="chip">Sentry</span>
     </div>
+    <div class="hero-links"><a href="guide-lab9.html">→ Покроковий гайд захисту ЛР 9 (copy-paste)</a></div>
     <div class="hero-links"><a href="../guide.html">← Довідник теорії (лаб. 1–9)</a> · <a href="index.html">← Збірник теорії</a></div>
   </div>
 </header>
@@ -123,25 +130,39 @@ footer{max-width:1180px;margin:0 auto;padding:0 22px 60px;color:#444;font-size:1
   <aside class="toc">
     <h2>Зміст</h2>
     <ol>
-<li><a href="#1-tvazhennya-kontroleriv-ta-service-layer">Проблема «товстих» контролерів та патерн Service Layer</a></li>
-<li><a href="#2-psr4-namespaces">Простори імен PSR-4 та сервісний шар</a></li>
-<li><a href="#3-crud-routes-binding">Побудова CRUD-маршрутів: ресурси, Route Model Binding, кешування</a></li>
-<li><a href="#4-testing-unit-feature">Unit- та функціональні тести</a></li>
-<li><a href="#5-sentry">Моніторинг та трекінг помилок: Sentry</a></li>
-<li><a href="#6-etapy">Етапи виконання роботи</a></li>
-<li><a href="#7-self-check-questions">Запитання для самоконтролю</a></li>
-<li><a href="#8-vysnivky">Висновок</a></li>
+<li><a href="#1-tvazhennya-kontroleriv-ta-service-layer">Проблема «товстих» контролерів і Service Layer</a></li>
+<li><a href="#2-psr4-namespaces">Простори імен PSR-4, DTO і сервіс</a></li>
+<li><a href="#3-crud-routes-binding">CRUD-маршрути, Route Model Binding, кеш</a></li>
+<li><a href="#4-testing-unit-feature">Unit- та Feature-тести</a></li>
+<li><a href="#5-sentry">Моніторинг: Sentry</a></li>
+<li><a href="#6-tx-queues">Транзакції і черги</a></li>
+<li><a href="#7-auth-tokens">Права доступу, Policy і токени</a></li>
+<li><a href="#8-glossary">Глосарій простими словами</a></li>
+<li><a href="#9-etapy">Етапи виконання роботи</a></li>
+<li><a href="#10-self-check-questions">Запитання для самоконтролю</a></li>
+<li><a href="#11-vysnivky">Висновок</a></li>
     </ol>
     <div style="margin-top:14px"><a href="index.html">← Збірник теорії</a></div>
   </aside>
 
   <main>
+    <!-- ============================================================ -->
     <section class="card" id="1-tvazhennya-kontroleriv-ta-service-layer">
-      <h2><span class="num">01</span>Проблема «товстих» контролерів та патерн Service Layer</h2>
+      <h2><span class="num">01</span>Проблема «товстих» контролерів і Service Layer</h2>
       <p>Після реалізації вебінтерфейсу (лаб. роб. 7) та REST API (лаб. роб. 8) виникає типова архітектурна проблема: два різних контролери — <code>ProductController</code> для Blade та <code>ProductApiController</code> для JSON — виконують однакові операції: валідацію даних, створення запису, синхронізацію зв’язків «багато-до-багатьох» (<code>sync()</code>) та роботу з транзакціями. Це порушує принцип DRY (Don’t Repeat Yourself) та SRP.</p>
+
+      <div class="kid">
+        <span class="kid-title">Простими словами</span>
+        <p>Уяви ресторан. <b>Офіціант</b> приймає замовлення і несе його на кухню. <b>Кухар</b> готує страву. Якщо офіціанти почнуть самі смажити котлети, то в різних залах рецепт буде трохи різний, і це погано.</p>
+        <p>У програмі <b>контролер</b> — це офіціант, а <b>сервіс</b> — кухня. Є два «зали»: сайт (Web) і API. Тому кухня (сервіс) одна, а офіціантів два.</p>
+        <p><b>DRY</b> означає «не переписуй один і той самий рецепт двічі». <b>SRP</b> означає «кожен працівник має одну роботу».</p>
+      </div>
+
       <div class="callout note"><b>Значення для лабораторної роботи №9</b>Стандарт Laravel: «тонкий контролер — товстий сервіс». Контролер (Transport Layer) приймає HTTP-запит, перевіряє права (<code>$this-&gt;authorize()</code>), викликає сервіс і повертає відповідь (view/redirect/JsonResource); сервісний шар ізольований від HTTP-контексту.</div>
+
       <h3>Що рефакторили: приклад Product, масштабовано на Category, Discount, Review, Order</h3>
       <p class="small">Детально показано на <code>Product</code> (як у методичці). Ті самі кроки (FormRequest → Service → тонкий контролер) застосовано до <code>Category</code>, <code>Discount</code>, <code>Review</code> і <code>Order</code>. Зокрема, <code>OrderService</code> усунув дубль <code>recalculateTotals()</code>, а <code>ReviewService</code> закрив обхід модерації через API.</p>
+
       <div class="flow">
         <div class="flow-row">
           <div class="node"><b>Route</b>api/web resource або apiResource</div>
@@ -155,10 +176,22 @@ footer{max-width:1180px;margin:0 auto;padding:0 22px 60px;color:#444;font-size:1
           <div class="node"><b>Model / Job</b>Product, SendProductCreatedNotificationJob</div>
         </div>
       </div>
+
+      <div class="kid">
+        <span class="kid-title">Простими словами: що робить кожен «працівник» на шляху запиту</span>
+        <ul>
+          <li><b>Маршрут</b> — табличка «сюди йти». Каже, яка адреса відповідає якому обробнику.</li>
+          <li><b>FormRequest</b> — охоронець на вході: перевіряє, чи все заповнено правильно (назва є, ціна — число). Якщо ні, далі не пускає (422).</li>
+          <li><b>Контролер</b> — офіціант: прийняв, передав, віддав відповідь. Сам нічого не готує.</li>
+          <li><b>Сервіс</b> — кухар: вирішує, що і як зробити, і стежить, щоб усе збереглося правильно.</li>
+          <li><b>Модель і Job</b> — склад (БД) і посильний, якому можна дати справу «на потім».</li>
+        </ul>
+      </div>
     </section>
 
+    <!-- ============================================================ -->
     <section class="card" id="2-psr4-namespaces">
-      <h2><span class="num">02</span>Простори імен PSR-4 та сервісний шар</h2>
+      <h2><span class="num">02</span>Простори імен PSR-4, DTO і сервіс</h2>
       <p>За PSR-4 логічна структура просторів імен у Laravel відповідає фізичній структурі у директорії <code>app/</code> (префікс <code>App\</code>):</p>
       <ul>
         <li><code>App\Http\Controllers\Web\</code> та <code>App\Http\Controllers\Api\V1\</code> — транспортні контролери за типами клієнтів/версіями API;</li>
@@ -166,6 +199,12 @@ footer{max-width:1180px;margin:0 auto;padding:0 22px 60px;color:#444;font-size:1
         <li><code>App\Services\</code> — сервісні класи бізнес-логіки;</li>
         <li><code>App\DTO\</code> — об’єкти передачі даних (<code>readonly</code>, PHP 8.2+).</li>
       </ul>
+
+      <div class="kid">
+        <span class="kid-title">Простими словами: що таке PSR-4</span>
+        <p>PSR-4 — це правило «адрес». Клас <code>App\Services\ProductService</code> лежить у файлі <code>app/Services/ProductService.php</code>. Це як адреса в місті: назва вулиці (namespace) має збігатися з табличкою на будинку (папкою). Якщо не збігається, листоноша (PHP) не знаходить будинок, і ти бачиш помилку <code>Class not found</code>.</p>
+      </div>
+
       <p>Приклад із проєкту — <code>App\DTO\ProductDTO</code> (readonly-властивості, типізовані поля замість масиву):</p>
       <pre><code>final readonly class ProductDTO
 {
@@ -179,37 +218,61 @@ footer{max-width:1180px;margin:0 auto;padding:0 22px 60px;color:#444;font-size:1
         public bool $isActive = true,
     ) {}
 
-    public static function fromArray(array $data): self { /* з $request->validated() */ }
+    public static function fromArray(array $data): self { /* з $request-&gt;validated() */ }
     public function toArray(): array { /* для Product::create() / update() */ }
 }</code></pre>
+
+      <div class="kid">
+        <span class="kid-title">Простими словами: навіщо DTO і чому сервіс не отримує Request</span>
+        <p><b>Request</b> — це весь конверт: заголовки, сесія, адреса, IP-адреса, хто надіслав. Якщо кухар вимагає весь конверт, він не може працювати без пошти.</p>
+        <p><b>DTO</b> — це акуратна картка з даними: назва, ціна, кількість. Кожне поле має тип: ціна — число, назва — текст. <code>readonly</code> означає: картку не можна переписати після заповнення. Тому кухар може взяти картку з черги, з тесту або з консолі, і нічого не зламається.</p>
+      </div>
     </section>
 
+    <!-- ============================================================ -->
     <section class="card" id="3-crud-routes-binding">
-      <h2><span class="num">03</span>Побудова CRUD-маршрутів: ресурси, Route Model Binding, кешування</h2>
+      <h2><span class="num">03</span>CRUD-маршрути, Route Model Binding, кешування</h2>
       <p>Стратегія сучасного Laravel для масштабованості, безпеки та можливості кешування (<code>php artisan route:cache</code>):</p>
       <ol class="steps">
         <li><span>Ресурсні маршрути замість ручного переліку: <code>Route::resource('shop', Web\ProductController::class)</code> для Web (у проєкті каталог на <code>/shop</code>) та <code>Route::apiResource('products', Api\V1\ProductApiController::class)</code> для API. API не має <code>create</code>/<code>edit</code> (немає HTML-форм), тому <code>apiResource</code> створює 5 маршрутів замість 7.</span></li>
         <li><span>Route Model Binding замість ручного пошуку: <code>show(Product $product)</code> — Laravel сам знаходить модель за <code>{product}</code> і повертає 404. Для вкладених ресурсів (наприклад, <code>/orders/{order}/items/{item}</code>) — <code>-&gt;scoped()</code>, що запобігає IDOR (підстановці чужого ID).</span></li>
         <li><span>Обробники — у контролерах, а не в closures. У Laravel 12 closures у маршрутах технічно серіалізуються (через <code>SerializableClosure</code>), але кеш ламається, щойно closure захоплює несеріалізовану змінну або <code>$this</code>. Тому курс вимагає <code>HealthCheckController</code> / <code>SystemInfoController</code> з методом <code>__invoke</code>: кеш стабільний, маршрути явні.</span></li>
       </ol>
+
+      <div class="kid">
+        <span class="kid-title">Простими словами: Route Model Binding</span>
+        <p>Без цього ти пишеш: «візьми номер із адреси, знайди товар, якщо нема — скажи 404». Laravel робить це сам. Адреса <code>/products/5</code> → Laravel сам бере товар з ID 5 і передає його в метод. Не знайшов — сам повертає 404.</p>
+      </div>
+
+      <div class="kid">
+        <span class="kid-title">Простими словами: що таке IDOR і навіщо scoped()</span>
+        <p>Уяви, що в шафі з твоїми речами є номер. Якщо можна просто підставити в адресу чужий номер шафи і відкрити її, це і є IDOR (небезпечна підстановка номера). <code>scoped()</code> каже Laravel: «шукай річ тільки в шафі цього власника». Тоді чужий номер просто не спрацює.</p>
+      </div>
+
+      <div class="kid">
+        <span class="kid-title">Простими словами: що таке route:cache</span>
+        <p>Без кешу Laravel щоразу читає всі файли маршрутів, як гортати всю телефонну книгу. <code>route:cache</code> робить одну готову «коротку книжку» в одному файлі, і програма працює швидше. Але щоб книжку можна було записати у файл, кожен обробник має бути <b>адресою</b> (контролером), а не <b>анонімною запискою</b> (closure). Записку важко зберегти у файл.</p>
+      </div>
+
       <pre><code>// routes/api.php (фактичний код проєкту)
-Route::prefix('v1')->name('api.v1.')->group(function (): void {
-    Route::post('/login', [AuthController::class, 'login'])->name('login');
+Route::prefix('v1')-&gt;name('api.v1.')-&gt;group(function (): void {
+    Route::post('/login', [AuthController::class, 'login'])-&gt;name('login');
 
     // Публічне читання
-    Route::apiResource('products', ProductApiController::class)->only(['index', 'show']);
+    Route::apiResource('products', ProductApiController::class)-&gt;only(['index', 'show']);
 
     // Захищені операції модифікації (Bearer-токен Sanctum)
-    Route::middleware('auth:sanctum')->group(function (): void {
-        Route::apiResource('products', ProductApiController::class)->except(['index', 'show']);
+    Route::middleware('auth:sanctum')-&gt;group(function (): void {
+        Route::apiResource('products', ProductApiController::class)-&gt;except(['index', 'show']);
     });
 });
 
 // routes/web.php: invokable-контролер замість closure
-Route::get('/health', HealthCheckController::class)->name('health');</code></pre>
+Route::get('/health', HealthCheckController::class)-&gt;name('health');</code></pre>
       <p class="small">Перевірка: <code>php artisan route:list --path=api/v1</code> і <code>php artisan route:cache</code> → <code>php artisan route:clear</code>.</p>
     </section>
 
+    <!-- ============================================================ -->
     <section class="card" id="4-testing-unit-feature">
       <h2><span class="num">04</span>Unit- та функціональні тести</h2>
       <div class="tw">
@@ -221,6 +284,13 @@ Route::get('/health', HealthCheckController::class)->name('health');</code></pre
           </tbody>
         </table>
       </div>
+
+      <div class="kid">
+        <span class="kid-title">Простими словами: Unit проти Feature</span>
+        <p><b>Unit-тест</b> — це перевірка одного інструмента на столі. Наприклад, чи правильно рахує знижку функція <code>calculateDiscountedPrice()</code>. Вона працює за мілісекунди, без бази і без сайту.</p>
+        <p><b>Feature-тест</b> — це перевірка всієї кухні від замовлення до тарілки. Запит приходить, охоронець перевіряє, вахтер пропускає, кухар готує, товар потрапляє в базу, відповідь повертається. Це повільніше, зате видно, чи всі частини працюють разом.</p>
+      </div>
+
       <h3>Ключові сценарії в Feature-тестах</h3>
       <ul>
         <li>Черга: <code>Queue::fake()</code> підміняє драйвер черги — задача не виконується, а лише фіксується: <code>Queue::assertPushed(SendProductCreatedNotificationJob::class)</code>. Жодного реального брокера не потрібно.</li>
@@ -229,11 +299,29 @@ Route::get('/health', HealthCheckController::class)->name('health');</code></pre
         <li>Атомарність: <code>DB::transaction()</code> + диспетчер <code>SendProductCreatedNotificationJob</code>.</li>
         <li>Єдність: створення через Web-форму і через REST API має давати ідентичний стан.</li>
       </ul>
+
+      <div class="kid">
+        <span class="kid-title">Простими словами: що таке Queue::fake()</span>
+        <p>Уяви, що тестуєш пожежну сигналізацію. Не підпалюєш будинок. Ти лише перевіряєш, що сигнал «пішов». <code>Queue::fake()</code> робить те саме: ніхто не виконує задачу, а тест лише перевіряє «задачу поставлено в чергу». Так тест швидкий і не потребує окремого сервера черги.</p>
+        <p>Слово <b>fake</b> тут означає «підроблена на час тесту». Це не справжня черга, а її заглушка, яка все запам'ятовує.</p>
+      </div>
+
+      <div class="kid">
+        <span class="kid-title">Простими словами: чому тест на 422 важливий</span>
+        <p>Тест перевіряє не лише «успіх», а й «відмову». Якщо поля неправильні, товар не має створитися і задача не має піти в чергу. Це як перевірити, що касир не відкриває касу, поки не заплатили.</p>
+      </div>
     </section>
 
+    <!-- ============================================================ -->
     <section class="card" id="5-sentry">
       <h2><span class="num">05</span>Моніторинг та трекінг помилок: Sentry</h2>
       <p>У промисловому середовищі текстові логи (<code>storage/logs/laravel.log</code>) є неефективними; Sentry — система моніторингу продуктивності та відстеження винятків у реальному часі.</p>
+
+      <div class="kid">
+        <span class="kid-title">Простими словами: що таке Sentry</span>
+        <p>Sentry — це «чорна скринька» в літаку. Коли щось ламається, вона записує, що саме сталося, де, з яким запитом і від якого користувача. Без неї ти шукаєш помилку серед тисяч рядків логу. З нею ти відкриваєш одну подію і бачиш усе відразу.</p>
+      </div>
+
       <div class="flow">
         <div class="flow-row">
           <div class="node red"><b>Exception</b>будь-який необроблений виняток (наприклад, RuntimeException)</div>
@@ -243,14 +331,22 @@ Route::get('/health', HealthCheckController::class)->name('health');</code></pre
           <div class="node"><b>DSN</b>SENTRY_LARAVEL_DSN</div>
         </div>
       </div>
+
+      <div class="kid">
+        <span class="kid-title">Простими словами: що таке DSN</span>
+        <p>DSN — це адреса з ключем. Це як поштова скринька з паролем: програма знає, куди надіслати звіт, і має право це робити. Чужий DSN означає, що звіти потраплять до чужого проєкту, тому його не коміть у git.</p>
+      </div>
+
       <pre><code>composer require sentry/sentry-laravel
 
 // bootstrap/app.php
 use Illuminate\Foundation\Configuration\Exceptions;
 use Sentry\Laravel\Integration;
+
 -&gt;withExceptions(function (Exceptions $exceptions): void {
     Integration::handles($exceptions);
 })</code></pre>
+
       <div class="tw">
         <table>
           <thead><tr><th>Крок</th><th>Дія</th></tr></thead>
@@ -263,12 +359,153 @@ use Sentry\Laravel\Integration;
           </tbody>
         </table>
       </div>
+
+      <div class="kid">
+        <span class="kid-title">Простими словами: що таке PII і чому email може бути проблемою</span>
+        <p>PII — це персональні дані: ім'я, email, адреса. Їх без потреби не розповідають незнайомцям. Тому Sentry за замовчуванням їх не надсилає (<code>SENTRY_SEND_DEFAULT_PII=false</code>). Для демонстрації на захисті ми вмикаємо це свідомо, а в реальному продукті так не роблять.</p>
+      </div>
+
       <div class="callout note"><b>Секція User у Sentry</b>Дані користувача (ID, Email) надсилаються лише при <code>SENTRY_SEND_DEFAULT_PII=true</code> (у <code>.env</code> для демо; у <code>.env.example</code> — <code>false</code>). Це персональні дані, тому в продакшні їх вмикають свідомо.</div>
       <div class="callout warn"><b>Для тестового середовища</b>У <code>APP_ENV=testing</code> мають залишатися <code>SENTRY_LARAVEL_DSN=</code> порожнім, щоб автоматизовані тести не надсилали фейкові помилки в Sentry.</div>
     </section>
 
-    <section class="card" id="6-etapy">
-      <h2><span class="num">06</span>Етапи виконання роботи (підсумок порядку)</h2>
+    <!-- ============================================================ -->
+    <section class="card" id="6-tx-queues">
+      <h2><span class="num">06</span>Транзакції і черги</h2>
+      <p>У сервісі <code>ProductService::createProduct()</code> є два важливі кроки: збереження в БД і відправка задачі. Їх порядок і обгортка важливі.</p>
+
+      <pre><code>public function createProduct(ProductDTO $dto, ?int $userId = null): Product
+{
+    $data = $dto-&gt;toArray();
+    $data['user_id'] = $userId;
+
+    $product = DB::transaction(fn (): Product =&gt; Product::create($data));
+
+    SendProductCreatedNotificationJob::dispatch($product);
+
+    return $product-&gt;load('category:id,name');
+}</code></pre>
+
+      <h3>6.1. Транзакція: «все або нічого»</h3>
+      <p><code>DB::transaction()</code> виконує блок як одну неподільну операцію. Якщо всередині блоку стається виняток, усі зміни відкочуються. Для M:M-зв'язків (наприклад, <code>Order ↔ Discount</code> через таблицю <code>discount_order</code>) це критично: запис замовлення і записи в проміжній таблиці або з'являються разом, або не з'являються взагалі.</p>
+
+      <div class="kid">
+        <span class="kid-title">Простими словами: що таке транзакція</span>
+        <p>Уяви переказ грошей. Гроші знімаються з одного рахунку і кладуться на інший. Якщо світло вимкнули посередині, переказ має або пройти повністю, або скасуватися повністю. Гроші не можуть «зникнути» на півдорозі.</p>
+        <p><code>DB::transaction()</code> робить те саме для бази даних. Або товар створений разом з усіма своїми зв'язками, або нічого не створено.</p>
+      </div>
+
+      <h3>6.2. Чому задача йде в чергу ПІСЛЯ збереження</h3>
+      <p>Задача <code>SendProductCreatedNotificationJob</code> використовує створений товар. Якщо поставити її в чергу до того, як товар збережено, фоновий обробник може прочитати ще не записаний (або вже відкочений) товар і впасти з помилкою.</p>
+
+      <div class="kid">
+        <span class="kid-title">Простими словами: чому спочатку переказ, а потім SMS</span>
+        <p>Уяви, що ти надсилаєш другу SMS «я вже переказав тобі гроші», але сам переказ ще не пройшов. Друг піде перевіряти рахунок і побачить порожньо. Тому повідомлення відправляють <b>після</b> того, як переказ пройшов. У коді так само: задача стає в чергу після того, як блок транзакції завершився.</p>
+      </div>
+
+      <h3>6.3. Черга і Job: «записка на потім»</h3>
+      <p><b>Job</b> — це клас із описом роботи. <b>Черга</b> — місце, куди ставляться такі задачі. <code>SendProductCreatedNotificationJob::dispatch($product)</code> не виконує роботу одразу, а кладе задачу в чергу. У проєкті <code>QUEUE_CONNECTION=database</code>, тому задачі зберігаються в таблиці <code>jobs</code> у тій самій базі даних.</p>
+
+      <div class="tw">
+        <table>
+          <thead><tr><th>Що відбувається</th><th>Де в проєкті</th></tr></thead>
+          <tbody>
+            <tr><td>Створення товару і <code>dispatch()</code></td><td><code>ProductService::createProduct()</code></td></tr>
+            <tr><td>Задача записується в таблицю <code>jobs</code></td><td>драйвер <code>database</code> у <code>.env</code></td></tr>
+            <tr><td>Воркер бере задачу і виконує її</td><td>команда <code>php artisan queue:work</code> (окреме вікно)</td></tr>
+            <tr><td>У тестах задача не виконується, а лише фіксується</td><td><code>Queue::fake()</code> і <code>Queue::assertPushed()</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="kid">
+        <span class="kid-title">Простими словами: що робить queue:work</span>
+        <p><code>queue:work</code> — це працівник, який сидить біля дошки із записками. Коли з'являється нова записка (задача), він її бере і виконує. Веб-сторінка при цьому не чекає: вона вже відповіла користувачу «товар створено», а записка виконується окремо.</p>
+      </div>
+
+      <div class="callout note"><b>Що запам'ятати</b>Транзакція відповідає за цілісність даних. Черга відповідає за те, щоб важка або не обов'язкова для відповіді дія не гальмувала запит. Разом вони дають надійність і швидкість.</div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="card" id="7-auth-tokens">
+      <h2><span class="num">07</span>Права доступу, Policy і токени</h2>
+      <p>У проєкті є два способи ввійти: через сайт (сесія, форма логіну) і через API (токен Sanctum у заголовку <code>Authorization: Bearer ...</code>). Права на товар перевіряє <b>один і той самий</b> клас — <code>ProductPolicy</code>.</p>
+
+      <pre><code>// app/Policies/ProductPolicy.php
+public function update(User $user, Product $product): bool
+{
+    return $user-&gt;id === $product-&gt;user_id;
+}</code></pre>
+
+      <div class="kid">
+        <span class="kid-title">Простими словами: що таке Policy</span>
+        <p>Policy — це правило «хто що може робити з конкретною річчю». Наприклад: «редагувати товар може лише той, чий це товар». Правило записане в одному місці, і його однаково виконують і сайт, і API. Це як один суддя для двох дверей: не треба вигадувати правила окремо для кожних дверей.</p>
+      </div>
+
+      <h3>7.1. Коди відповідей: 401, 403, 422, 404</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Код</th><th>Значення</th><th>Приклад у проєкті</th><th>Просто кажучи</th></tr></thead>
+          <tbody>
+            <tr><td><strong>401</strong></td><td>Не автентифіковано</td><td>POST без токена</td><td>«Я не знаю, хто ти»</td></tr>
+            <tr><td><strong>403</strong></td><td>Немає прав</td><td>Сусід змінює товар власника</td><td>«Я знаю, хто ти, але тобі не можна»</td></tr>
+            <tr><td><strong>422</strong></td><td>Помилка валідації</td><td>Порожня назва або зайнятий SKU</td><td>«Форма заповнена неправильно»</td></tr>
+            <tr><td><strong>404</strong></td><td>Не знайдено</td><td>Товар з неіснуючим ID</td><td>«Такої речі тут немає»</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="kid">
+        <span class="kid-title">Простими словами: чому 422 з'являється раніше за 403</span>
+        <p>Спочатку охоронець перевіряє форму (FormRequest), і лише потім вахтер питає право (Policy). Тому неправильна форма дає 422, навіть якщо право є відсутнє. Ось чому в демо для 403 треба надсилати повне й правильне тіло запиту.</p>
+      </div>
+
+      <h3>7.2. Токен Sanctum: «квиток» для API</h3>
+      <p>Щоб отримати доступ до захищених маршрутів API, клієнт надсилає логін і пароль на <code>POST /api/v1/login</code>, отримує рядок-токен і далі додає його в кожен запит: <code>Authorization: Bearer &lt;токен&gt;</code>. <code>POST /api/v1/logout</code> відкликає поточний токен, тож тест <code>test_logout_revokes_current_token</code> перевіряє, що він більше не працює.</p>
+
+      <div class="kid">
+        <span class="kid-title">Простими словами: що таке токен</span>
+        <p>Токен — це квиток на концерт. Тобі не треба щоразу показувати паспорт (логін і пароль). Показав квиток, і охоронець пропускає. Квиток можна здати назад (logout), і тоді він більше не дійсний.</p>
+      </div>
+
+      <h3>7.3. Ще один вахтер: заголовок X-App-Client</h3>
+      <p>Для legacy-маршруту <code>POST /products</code> (лаб. 5) стоїть middleware <code>CheckAppClient</code> (аліас <code>product.access</code>): <b>POST-запит</b> без заголовка <code>X-App-Client</code> відхиляється з 403. GET-запити цей вахтер пропускає. Це приклад того, що перевірки можна ставити шарами: спочатку загальний вахтер, потім права власника.</p>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="card" id="8-glossary">
+      <h2><span class="num">08</span>Глосарій простими словами</h2>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Термін</th><th>Простими словами</th><th>Де в проєкті</th></tr></thead>
+          <tbody>
+            <tr><td>Контролер</td><td>Офіціант, який приймає запит і віддає відповідь</td><td><code>app/Http/Controllers</code></td></tr>
+            <tr><td>Сервіс</td><td>Кухня: тут вирішується, що і як зробити</td><td><code>app/Services/ProductService.php</code></td></tr>
+            <tr><td>FormRequest</td><td>Охоронець, який перевіряє форму на вході</td><td><code>app/Http/Requests/Product/</code></td></tr>
+            <tr><td>DTO</td><td>Картка з даними, в якій кожне поле має тип</td><td><code>app/DTO/ProductDTO.php</code></td></tr>
+            <tr><td>Policy</td><td>Правило «хто що може робити»</td><td><code>app/Policies/ProductPolicy.php</code></td></tr>
+            <tr><td>Middleware</td><td>Вахтер на вулиці перед дверима, що перевіряє запит</td><td><code>app/Http/Middleware/</code></td></tr>
+            <tr><td>Маршрут (route)</td><td>Табличка «ця адреса веде сюди»</td><td><code>routes/web.php</code>, <code>routes/api.php</code></td></tr>
+            <tr><td>Route Model Binding</td><td>Laravel сам знаходить модель за номером в адресі</td><td><code>show(Product $product)</code></td></tr>
+            <tr><td>route:cache</td><td>Одна «коротка книжка» з усіма маршрутами для швидкості</td><td><code>php artisan route:cache</code></td></tr>
+            <tr><td>Транзакція</td><td>Все або нічого: або все збережено, або нічого</td><td><code>DB::transaction()</code> у сервісі</td></tr>
+            <tr><td>Черга (queue)</td><td>Дошка із записками, які виконуються пізніше</td><td>таблиця <code>jobs</code>, <code>queue:work</code></td></tr>
+            <tr><td>Job</td><td>Одна записка-завдання для черги</td><td><code>app/Jobs/SendProductCreatedNotificationJob.php</code></td></tr>
+            <tr><td>Токен Sanctum</td><td>Квиток для входу в API</td><td><code>POST /api/v1/login</code></td></tr>
+            <tr><td>Unit-тест</td><td>Перевірка одного інструмента на столі</td><td><code>tests/Unit/</code></td></tr>
+            <tr><td>Feature-тест</td><td>Перевірка всієї кухні від замовлення до тарілки</td><td><code>tests/Feature/</code></td></tr>
+            <tr><td>Queue::fake()</td><td>Заглушка черги: запам'ятовує задачі, але не виконує їх</td><td><code>ProductCrudRefactoringTest</code></td></tr>
+            <tr><td>Sentry</td><td>Чорна скринька: записує помилки з контекстом</td><td><code>bootstrap/app.php</code>, <code>config/sentry.php</code></td></tr>
+            <tr><td>DSN</td><td>Адреса з ключем, куди Sentry надсилає звіти</td><td><code>.env</code>: <code>SENTRY_LARAVEL_DSN</code></td></tr>
+            <tr><td>PII</td><td>Персональні дані (email, ім'я), які без потреби не надсилають</td><td><code>SENTRY_SEND_DEFAULT_PII</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="card" id="9-etapy">
+      <h2><span class="num">09</span>Етапи виконання роботи (підсумок порядку)</h2>
       <ol class="steps">
         <li>Підготовка гілки <code>feature/clean-architecture-sentry</code>, Issue, Kanban.</li>
         <li>Винесення валідації в FormRequest (<code>Product/StoreProductRequest</code>, <code>Product/UpdateProductRequest</code>).</li>
@@ -276,16 +513,18 @@ use Sentry\Laravel\Integration;
         <li>Рефакторинг контролерів (тонкі), маршрутів (<code>resource</code>/<code>apiResource</code>, RMDB, без closures), перевірка <code>route:cache</code>.</li>
         <li>Тести: Unit (<code>ProductServiceTest</code>) та Feature (<code>ProductCrudRefactoringTest</code> + <code>Queue::fake()</code> + Web/API).</li>
         <li>Інтеграція Sentry (<code>Integration::handles</code>, DSN, <code>sentry:test</code>).</li>
-        <li>Фінальна перевірка: Pint, повний набір тестів, PR + CI + злиття.</li>
+        <li>Фінальна перевірка: Pint, повний набір тестів, злиття в <code>main</code> і CI.</li>
       </ol>
     </section>
 
-    <section class="card" id="7-self-check-questions">
-      <h2><span class="num">07</span>Запитання для самоконтролю</h2>
+    <!-- ============================================================ -->
+    <section class="card" id="10-self-check-questions">
+      <h2><span class="num">10</span>Запитання для самоконтролю</h2>
       <details class="qa">
         <summary>1. Як винесення бізнес-логіки в Service та валідації в FormRequest забезпечує DRY і SRP при одночасній підтримці Web- та API?</summary>
         <div class="ans"><p><b>DRY:</b> правила валідації живуть в одному FormRequest (<code>Product\StoreProductRequest</code>), а створення, оновлення та видалення — в одному <code>ProductService</code>. Web-контролер і API-контролер лише перекладають запит у виклик сервісу, тому зміна правила чи логіки виконується в одному місці, а не у двох.</p>
-<p><b>SRP:</b> кожен компонент має одну відповідальність: Request перевіряє вхідні дані, Policy — права, Controller — транспорт (HTTP ↔ сервіс), Service — бізнес-правила та транзакції, Model — збереження, Job — фонова дія.</p></div>
+        <p><b>SRP:</b> кожен компонент має одну відповідальність: Request перевіряє вхідні дані, Policy — права, Controller — транспорт (HTTP ↔ сервіс), Service — бізнес-правила та транзакції, Model — збереження, Job — фонова дія.</p>
+        <p class="small">Простими словами: один рецепт на кухні, два офіціанти з різних залів.</p></div>
       </details>
       <details class="qa">
         <summary>2. Чому методи сервісного класу не рекомендують передавати безпосередньо <code>Illuminate\Http\Request</code>?</summary>
@@ -296,13 +535,13 @@ use Sentry\Laravel\Integration;
         <div class="ans"><p>Composer за правилом <code>"App\\": "app/"</code> (у <code>composer.json</code>) перетворює простір імен на шлях: <code>App\Services\ProductService</code> → <code>app/Services/ProductService.php</code>. Якщо клас лежить в іншій папці або namespace не збігається з розташуванням (наприклад, файл у <code>app/Service/</code>, а namespace <code>App\Services</code>), PHP не знайде файл і виникає <code>Class not found</code>. Після перенесення файлу виконують <code>composer dump-autoload</code>.</p></div>
       </details>
       <details class="qa">
-        <summary>4. Чим відрізняються <code>Route::resource()</code> та <code>Route::apiResource()</code>? Чому Closures заважають <code>route:cache</code>?</summary>
+        <summary>4. Чим відрізняються <code>Route::resource()</code> та <code>Route::apiResource()</code>? Чому closures заважають <code>route:cache</code>?</summary>
         <div class="ans"><p><code>resource()</code> створює 7 маршрутів, включно з <code>create</code>/<code>edit</code> (HTML-форми); <code>apiResource()</code> — 5 без них, бо API форм не відображає.</p>
         <p>Closure — анонімна функція. Laravel 12 серіалізує її через <code>SerializableClosure</code>, тому <code>route:cache</code> з closure технічно працює, але кеш стає крихким: closure, що захоплює несеріалізовані змінні або <code>$this</code>, ламає кешування. Тому в проєкті всі обробники — контролери (<code>__invoke</code> або методи), і <code>route:cache</code> стабільний.</p></div>
       </details>
       <details class="qa">
         <summary>5. Навіщо обгортати операції з M:M та збереження в <code>DB::transaction()</code>?</summary>
-        <div class="ans"><p>Щоб операція була атомарною: або виконуються всі кроки (запис + <code>sync()</code> зв'язків M:M), або жоден. Якщо <code>sync()</code> впаде після <code>create()</code>, без транзакції в БД залишиться товар без зв'язків. Транзакція відкочує всі зміни при винятку. Задачу в чергу ставлять <b>після</b> коміту, інакше воркер може прочитати ще не збережений запис. У проєкті M:M — <code>Order ↔ Discount</code> (таблиця <code>discount_order</code>), синхронізація в <code>OrderController::syncDiscounts</code>.</p></div>
+        <div class="ans"><p>Щоб операція була атомарною: або виконуються всі кроки (запис + <code>sync()</code> зв'язків M:M), або жоден. Якщо <code>sync()</code> впаде після <code>create()</code>, без транзакції в БД залишиться товар без зв'язків. Транзакція відкочує всі зміни при винятку. У проєкті M:M — <code>Order ↔ Discount</code> (таблиця <code>discount_order</code>), синхронізація в <code>OrderService::syncDiscounts()</code>.</p></div>
       </details>
       <details class="qa">
         <summary>6. У чому принципова відмінність Unit-тестів від Feature-тестів за швидкістю та обсягом компонентів?</summary>
@@ -312,17 +551,35 @@ use Sentry\Laravel\Integration;
         <summary>7. Як працює перехоплення винятків у Sentry і чому у тестах <code>SENTRY_LARAVEL_DSN</code> має бути порожнім?</summary>
         <div class="ans"><p><code>Integration::handles($exceptions)</code> реєструє обробник у <code>withExceptions()</code>: коли виняток не оброблено, SDK формує подію зі Stack Trace, HTTP-контекстом (URL, метод, заголовки), середовищем і користувачем (ID, а email — при <code>SENTRY_SEND_DEFAULT_PII=true</code>), і відправляє її на DSN. Якщо DSN порожній, подія нікуди не йде. Тому в тестах <code>SENTRY_LARAVEL_DSN</code> порожній: щоб тести не слали фейкові помилки у продакшн-проєкт Sentry (у CI це задано в <code>php-ci.yml</code>).</p></div>
       </details>
+      <details class="qa">
+        <summary>8. Навіщо транзакція і чому задача в чергу ставиться після неї, а не до?</summary>
+        <div class="ans"><p>Транзакція гарантує, що товар і його зв'язки або збережені всі разом, або не збережені. Задача використовує товар, тому її ставлять у чергу тільки після успішного збереження: інакше воркер може прочитати неіснуючий або відкочений запис. Простими словами: спершу переказ, потім SMS.</p></div>
+      </details>
+      <details class="qa">
+        <summary>9. Чим відрізняються коди 401 і 403, і що означає 422?</summary>
+        <div class="ans"><p><b>401</b> — запит не автентифікований (немає або недійсний токен). <b>403</b> — користувач відомий, але права не дозволяють дію (наприклад, чужий товар). <b>422</b> — дані не пройшли валідацію у FormRequest; до перевірки прав справа може навіть не дійти.</p></div>
+      </details>
+      <details class="qa">
+        <summary>10. Що перевіряє <code>Queue::assertNothingPushed()</code> і навіщо це потрібно?</summary>
+        <div class="ans"><p>Метод перевіряє, що жодна задача не потрапила в чергу. Це доводить, що при невалідних даних система не лише не створила запис, а й не запустила побічні дії (сповіщення). Так тест фіксує «відмова має бути повною».</p></div>
+      </details>
+      <details class="qa">
+        <summary>11. Що таке токен Sanctum і чим він відрізняється від сесії сайту?</summary>
+        <div class="ans"><p>Сесія — це стан входу, який браузер зберігає через cookie і який прив'язаний до сайту. Токен Sanctum — рядок, який клієнт (наприклад, Swagger або PowerShell) сам додає в заголовок <code>Authorization: Bearer</code> і який можна відкликати через logout. Обидва способи доводять, хто користувач, і обидва перевіряються тією самою Policy.</p></div>
+      </details>
     </section>
 
-    <section class="card" id="8-vysnivky">
-      <h2><span class="num">08</span>Висновок</h2>
-      <p>Лабораторна робота №9 узгоджує чисту архітектуру (Service Layer, FormRequest, PSR-4), ефективний CRUD-роутинг і якісне тестування з моніторингом (Sentry), що підсилює попередній архітектурний фундамент лаб. №2–8.</p>
+    <!-- ============================================================ -->
+    <section class="card" id="11-vysnivky">
+      <h2><span class="num">11</span>Висновок</h2>
+      <p>Лабораторна робота №9 узгоджує чисту архітектуру (Service Layer, FormRequest, PSR-4), ефективний CRUD-роутинг, безпечні транзакції та черги, якісне тестування з моніторингом (Sentry), що підсилює попередній архітектурний фундамент лаб. №2–8.</p>
+      <div class="callout ok"><b>Перевірка розуміння в одному реченні</b>Контролер приймає запит, FormRequest його перевіряє, Policy вирішує права, сервіс виконує справу в транзакції, а задача в черзі робить те, що не мусить гальмувати відповідь.</div>
     </section>
   </main>
 </div>
 
 <footer>
-  <p>Збірник теорії · <a href="../guide.html">Гайд по роботі з проєктом</a> · Лабораторна робота №9 — чиста архітектура, тести, Sentry.</p>
+  <p>Збірник теорії · <a href="../guide.html">Гайд по роботі з проєктом</a> · <a href="guide-lab9.html">Покроковий гайд захисту ЛР 9</a> · Лабораторна робота №9 — чиста архітектура, тести, Sentry.</p>
 </footer>
 <a class="top" href="#" title="Вгору" aria-label="Вгору">↑</a>
 </body>
